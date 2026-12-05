@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="SparePackaging.Application/SparePackaging.Application.csproj" />
+  <Project Path="SparePackaging.Domain/SparePackaging.Domain.csproj" />
+  <Project Path="SparePackaging.Infrastructure/SparePackaging.Infrastructure.csproj" />
+  <Project Path="SparePackaging.WebAPI/SparePackaging.WebAPI.csproj" />
+  <Project Path="SparePackaging.WebApp/SparePackaging.WebApp.csproj" />
+</Solution>
