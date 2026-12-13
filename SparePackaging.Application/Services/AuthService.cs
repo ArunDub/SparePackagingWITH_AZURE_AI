@@ -22,13 +22,15 @@ namespace SparePackaging.Application.Services
     public class AuthService : IAuthService
     {
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly RoleManager<IdentityRole> _roleManager;
         private readonly JwtSettings _jwtSettings;
         private readonly IUnitOfWork _unitOfwork;
-        public AuthService(UserManager<ApplicationUser> userManager, IOptions<JwtSettings> jwtsettings, IUnitOfWork unitOfWork)
+        public AuthService(UserManager<ApplicationUser> userManager, IOptions<JwtSettings> jwtsettings, IUnitOfWork unitOfWork, RoleManager<IdentityRole> roleManager)
         {
             _userManager = userManager;
             _jwtSettings = jwtsettings.Value;
             _unitOfwork = unitOfWork;
+            _roleManager = roleManager;
         }
 
 
@@ -75,7 +77,7 @@ namespace SparePackaging.Application.Services
                 return jwtTokenVm;
             }
             //Generate Claims Identity
-            var claimsIdentity = GnerateClaimsIdentity(existingUser);
+            var claimsIdentity =await GnerateClaimsIdentity(existingUser);
             //Generate JWT Token
             var jwtToken = GenerateAccessToken(claimsIdentity);
             //Generate RefreshToke
@@ -105,7 +107,7 @@ namespace SparePackaging.Application.Services
                 jwttokenVm.Error = "Password is required";
                 return jwttokenVm;
             }
-            var existingUser = await _userManager.FindByNameAsync(registerDto.UserName);
+            var existingUser = await _userManager.FindByNameAsync(registerDto.Name);
             if (existingUser != null)
             {
                 jwttokenVm.Error = "User Exist";
@@ -113,6 +115,16 @@ namespace SparePackaging.Application.Services
             }
             else
             {
+                //Check and Create Role
+                if(!await _roleManager.RoleExistsAsync("Admin"))
+                {
+                    var roleResult = await _roleManager.CreateAsync(new IdentityRole("Admin"));
+                    if(!roleResult.Succeeded)
+                    {
+                        jwttokenVm.Error = "Role Creation Failed";
+                        return jwttokenVm;
+                    }
+                }
                 var newUser = new ApplicationUser()
                 {
                     FullName = registerDto.UserName,
@@ -130,17 +142,29 @@ namespace SparePackaging.Application.Services
                     jwttokenVm.Error = string.Join(", ",identityResult.Errors.Select(x => x.Description));
                     return jwttokenVm;
                 }
+                var assigRoleResult = await _userManager.AddToRoleAsync(newUser,"Admin");
+                if(!assigRoleResult.Succeeded)
+                {
+                    jwttokenVm.Error = "Role Assignment failed";
+                    return jwttokenVm;
+                }
                 if (!identityResult.Succeeded)
                 {
                     jwttokenVm.Error = "User Registration Failed";
                     return jwttokenVm;
                 }
+
                 //Generate Claims Identity
-                var claimsIdentity = GnerateClaimsIdentity(newUser);
+                var claimsIdentity = await  GnerateClaimsIdentity(newUser);
                 //Generate AccessToken
                 var jwtToken = GenerateAccessToken(claimsIdentity);
                 //Generate RefereshToken
-                var refreshToken = GenerateRefreshToken(newUser.Id);
+                var refreshToken =await GenerateRefreshToken(newUser.Id);
+                //Set these into JwtTokenVm
+                jwttokenVm.JwtToken = jwtToken;
+                jwttokenVm.RefreshToken = refreshToken;
+                jwttokenVm.Error = string.Empty;
+                return jwttokenVm;
                 //Set these into JwtTokenVm
                 return jwttokenVm;
             }
@@ -179,7 +203,7 @@ namespace SparePackaging.Application.Services
             return new JwtSecurityTokenHandler().WriteToken(jwtToken);
         }
 
-        private static ClaimsIdentity GnerateClaimsIdentity(ApplicationUser newUser)
+        private async Task<ClaimsIdentity>GnerateClaimsIdentity(ApplicationUser newUser)
         {
             //var secondfromUnixepoch = (DateTime.UtcNow -new DateTimeOffset(1970, 1, 1, 0, 0, 0, TimeSpan.Zero)).TotalSeconds;
             //var unixepochDatestr = ((long)Math.Round(secondfromUnixepoch)).ToString();
@@ -192,6 +216,12 @@ namespace SparePackaging.Application.Services
             if (!string.IsNullOrEmpty(newUser.FullName))
             {
                 claims.Add(new Claim("name", newUser.FullName));
+            }
+            //Get User Roles
+            var Roles = await _userManager.GetRolesAsync(newUser);
+            foreach(var role in Roles)
+            {
+                claims.Add(new Claim(ClaimTypes.Role, role));
             }
             return new ClaimsIdentity(new GenericIdentity(newUser.UserName, "Token"), claims);
         }
@@ -223,7 +253,7 @@ namespace SparePackaging.Application.Services
             if (refreshTokenDb == null || refreshTokenDb.Token != jwtTokenVm.RefreshToken || DateTime.UtcNow > refreshTokenDb.ExpiresUtc)
                 return new JwtTokenVM { Error = "Invalid input" };
 
-            var claimsIdentity = GnerateClaimsIdentity(existingUser);
+            var claimsIdentity =await  GnerateClaimsIdentity(existingUser);
             var jwtToken = GenerateAccessToken(claimsIdentity);
 
             jwtTokenVm.JwtToken = jwtToken;

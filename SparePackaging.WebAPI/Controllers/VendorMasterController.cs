@@ -25,7 +25,7 @@ namespace SparePackaging.WebAPI.Controllers
         }
         // GET: api/VendorMaster/Get
         [HttpGet]
-        [Authorize]
+        [Authorize(Roles ="Admin")]
         public async Task<IActionResult>Get()
         {
             var modelvms =await _service.VendorMasterService.GetAllAsync();

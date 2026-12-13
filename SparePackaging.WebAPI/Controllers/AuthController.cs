@@ -63,6 +63,25 @@ namespace SparePackaging.WebAPI.Controllers
 
             // password - Test@12345  isi login se check karna hai
 
+            //          "vendorId": 3,
+            //"userName": "XYZ Components User",
+            //"password": "Test@12345",
+            //"confirmedPassword": "Test@12345",
+            //"email": "xyzvendor@example.com",
+            //"phoneNumber": "9876543210",
+            //"name": "xyzvendor",
+            //"profileImage": ""
+            /////////////////////////////////////
+            
+                  //          vendorId": 4,
+                  //"userName": "Admin",
+                  //"password": "Admin@123",
+                  //"confirmedPassword": "Admin@123",
+                  //"email": "admin@gmail.com",
+                  //"phoneNumber": "8366270489",
+                  //"name": "Admin",
+                  //"profileImage": "string"
+
 
             if (loginDto == null)
             {
