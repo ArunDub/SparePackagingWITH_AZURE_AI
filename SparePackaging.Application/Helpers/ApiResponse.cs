@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -20,10 +21,10 @@ namespace SparePackaging.Application.Helpers
             StatusCode = statusCode;
             Description = description;
         }
-        //public override string ToString()
-        //{
-        //    return;//jsonconve
-        //}
+        public override string ToString()
+        {
+            return JsonConvert.SerializeObject(this, Formatting.Indented);
+        }
     }
     
 }

@@ -15,9 +15,9 @@ namespace SparePackaging.Infrastructure.Repositories
         {
         }      
 
-        public async Task<VendorMaster?> GetVendorMasterbyVendorCode(int  vendorId)
+        public async Task<VendorMaster?> GetVendorMasterbyVendorCode(string  vendorId)
         {
-            return await _context.VendorMaster.Where(x => x.VendorId==vendorId).FirstOrDefaultAsync();
+            return await _context.VendorMaster.Where(x => x.VendorCode==vendorId).FirstOrDefaultAsync();
 
         }        
     }

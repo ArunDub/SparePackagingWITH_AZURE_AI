@@ -16,7 +16,13 @@ namespace SparePackaging.Infrastructure.Repositories
 
         public async Task<IEnumerable<VendorItem>> GetVendorItembyVendorCode(int VendorId)
         {
-            return await _context.VendorItem.Where(x => x.VendorId == VendorId).ToListAsync();
+            return await _context.VendorItems.Where(x => x.VendorId == VendorId).ToListAsync();
+            //var data = await
+            //    (
+            //    from a in _context.VendorItems join b in _context.VendorMaster on a.VendorId equals b.VendorId where a.VendorId == VendorId select a
+
+            //    ).ToListAsync();
+            //return data;
         }
     }
 }

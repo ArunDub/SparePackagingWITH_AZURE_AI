@@ -11,6 +11,8 @@ namespace SparePackaging.Domain.Interfaces
         //yahan Interface ka naam dena hai
         IVendorMaster VendorMaster{ get; }
         IVendorItem VendorItem  { get; }
+        public IRefreshTokenRepository RefreshTokenRepository { get; }
+
         Task<int> SaveChangesAsync();
     }
 }

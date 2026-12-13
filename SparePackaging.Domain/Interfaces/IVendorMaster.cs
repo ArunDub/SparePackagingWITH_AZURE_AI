@@ -7,6 +7,6 @@ namespace SparePackaging.Domain.Interfaces
 {
     public interface IVendorMaster:IRepository<VendorMaster>
     {
-       Task <VendorMaster?> GetVendorMasterbyVendorCode(int  vendorId); 
+       Task <VendorMaster?> GetVendorMasterbyVendorCode(string  vendorId); 
     }
 }
