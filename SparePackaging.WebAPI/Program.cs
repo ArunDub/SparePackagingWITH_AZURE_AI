@@ -1,17 +1,17 @@
+using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Migrations.Operations.Builders;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Serilog;
 using SparePackaging.Application.AppSettings;
 using SparePackaging.Application.Dtos;
 using SparePackaging.Application.Helpers;
+using SparePackaging.Application.Helpers.Validators;
 using SparePackaging.Application.IServices;
 using SparePackaging.Application.Services;
 using SparePackaging.Domain.Interfaces;
@@ -55,6 +55,7 @@ var audience = jwtSettings["Audience"];
 var expiry = jwtSettings["AccessTokenExpiryMinutes"];
 builder.Services.Configure<JwtSettings>(jwtSettings);
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddValidatorsFromAssemblyContaining<RegisterDtoValidator>();
 //Add Authentication
 builder.Services.AddAuthentication(options =>
 {

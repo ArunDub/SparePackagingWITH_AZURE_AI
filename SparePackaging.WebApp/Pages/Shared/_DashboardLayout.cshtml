@@ -1,0 +1,115 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>@ViewData["Title"] - Spare Packaging</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet" href="~/css/dashboard.css" />
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            Spare Packaging
+            <small>Management System</small>
+        </div>
+
+        <div class="menu-title">MAIN MENU</div>
+
+        <a asp-page="/Index" class="menu-link active">
+            Dashboard
+        </a>
+
+        @if (User.IsInRole("Admin"))
+        {
+            <span class="menu-link disabled-link">
+                Vendor Master
+            </span>
+
+            <span class="menu-link disabled-link">
+                Vendor Items
+            </span>
+
+            <span class="menu-link disabled-link">
+                User Management
+            </span>
+        }
+
+        <span class="menu-link disabled-link">
+            Packaging
+        </span>
+
+        <span class="menu-link disabled-link">
+            Draft Documents
+        </span>
+
+        <span class="menu-link disabled-link">
+            Final Documents
+        </span>
+
+        <span class="menu-link disabled-link">
+            Send Back Documents
+        </span>
+
+        <span class="menu-link disabled-link">
+            Reports
+        </span>
+
+        <form method="post"
+              asp-page="/Account/Login"
+              asp-page-handler="Logout"
+              class="logout-form">
+
+            <button type="submit"
+                    class="btn btn-danger w-100">
+                Logout
+            </button>
+
+        </form>
+
+    </aside>
+
+    <div class="main-content">
+
+        <header class="topbar">
+
+            <strong>Spare Packaging System</strong>
+
+            <div>
+                @User.Identity?.Name
+
+                @if (User.IsInRole("Admin"))
+                {
+                    <span class="badge bg-primary">
+                        Administrator
+                    </span>
+                }
+            </div>
+
+        </header>
+
+        <main class="page-content">
+
+            @RenderBody()
+
+        </main>
+
+        <footer class="dashboard-footer">
+            &copy; @DateTime.Now.Year Spare Packaging System
+        </footer>
+
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

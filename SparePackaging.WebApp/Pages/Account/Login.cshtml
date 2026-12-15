@@ -1,0 +1,211 @@
+﻿@page
+@model SparePackaging.WebApp.Pages.Account.LoginModel
+
+@{
+    ViewData["Title"] = "Login";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1" />
+
+    <title>Spare Packaging | Login</title>
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <style>
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #dce7f5, #f4f7fb);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 440px;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: #ffffff;
+            padding: 35px;
+            border-radius: 18px;
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.12);
+        }
+
+        .brand-logo {
+            width: 65px;
+            height: 65px;
+            background: #153b70;
+            color: white;
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 15px;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .brand-title {
+            color: #153b70;
+            font-weight: 700;
+            font-size: 27px;
+        }
+
+        .brand-subtitle {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .form-control {
+            height: 48px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .form-control:focus {
+            border-color: #153b70;
+            box-shadow: 0 0 0 3px rgba(21, 59, 112, 0.12);
+        }
+
+        .btn-login {
+            background: #153b70;
+            color: white;
+            height: 48px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .btn-login:hover {
+            background: #0c254a;
+            color: white;
+        }
+
+        .secure-text {
+            color: #64748b;
+            font-size: 12px;
+            text-align: center;
+            margin-top: 22px;
+        }
+
+        .footer-text {
+            text-align: center;
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <div class="login-card">
+
+            <div class="text-center mb-4">
+
+                <div class="brand-logo">SP</div>
+
+                <h2 class="brand-title">
+                    Spare Packaging
+                </h2>
+
+                <p class="brand-subtitle">
+                    Vendor Management Portal
+                </p>
+
+            </div>
+
+            <hr />
+
+            <h4 class="fw-bold mt-4">
+                Welcome back
+            </h4>
+
+            <p class="text-muted mb-4">
+                Sign in to continue to your account.
+            </p>
+
+            <form method="post">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3">
+                </div>
+
+                <div class="mb-3">
+
+                    <label asp-for="login.UserName"
+                           class="form-label">
+                        Username
+                    </label>
+
+                    <input asp-for="login.UserName"
+                           class="form-control"
+                           placeholder="Enter your username"
+                           autocomplete="username" />
+
+                    <span asp-validation-for="login.UserName"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+                <div class="mb-4">
+
+                    <label asp-for="login.Password"
+                           class="form-label">
+                        Password
+                    </label>
+
+                    <input asp-for="login.Password"
+                           type="password"
+                           class="form-control"
+                           placeholder="Enter your password"
+                           autocomplete="current-password" />
+
+                    <span asp-validation-for="login.Password"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+                <button type="submit"
+                        class="btn btn-login w-100">
+
+                    Sign In
+
+                </button>
+
+            </form>
+
+            <div class="secure-text">
+                Secure Authentication Portal
+            </div>
+
+        </div>
+
+        <div class="footer-text">
+            &copy; 2026 Spare Packaging System
+        </div>
+
+    </div>
+
+</body>
+</html>

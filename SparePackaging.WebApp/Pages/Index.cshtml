@@ -1,10 +1,122 @@
 ﻿@page
 @model IndexModel
+
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Dashboard";
+    Layout = "_DashboardLayout";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="mb-4">
+
+    <h2 class="fw-bold">Dashboard</h2>
+
+    <p class="text-muted">
+        Welcome back, @User.Identity?.Name
+    </p>
+
+</div>
+
+<div class="row g-4">
+
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="col-lg-3 col-md-6">
+
+            <div class="stat-card">
+
+                <h6>Total Vendors</h6>
+                <h2>—</h2>
+                <p>Registered Vendors</p>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="stat-card card-cyan">
+
+                <h6>Total Vendor Items</h6>
+                <h2>—</h2>
+                <p>All Registered Items</p>
+
+            </div>
+
+        </div>
+    }
+    else if (User.IsInRole("Vendor"))
+    {
+        <div class="col-lg-3 col-md-6">
+
+            <div class="stat-card card-cyan">
+
+                <h6>My Items</h6>
+                <h2>—</h2>
+                <p>My Registered Items</p>
+
+            </div>
+
+        </div>
+    }
+
+    @if (User.IsInRole("Admin") || User.IsInRole("Vendor"))
+    {
+        <div class="col-lg-3 col-md-6">
+
+            <div class="stat-card card-orange">
+
+                <h6>Draft Documents</h6>
+                <h2>—</h2>
+                <p>Pending Submissions</p>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="stat-card card-green">
+
+                <h6>Final Documents</h6>
+                <h2>—</h2>
+                <p>Submitted Documents</p>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="stat-card card-red">
+
+                <h6>Send Back Documents</h6>
+                <h2>—</h2>
+                <p>Returned Documents</p>
+
+            </div>
+
+        </div>
+    }
+
+</div>
+
+<div class="dashboard-panel mt-4">
+
+    <h5 class="fw-bold">Packaging Overview</h5>
+
+    <hr />
+
+    @if (User.IsInRole("Admin"))
+    {
+        <p class="text-muted">
+            All vendors' packaging statistics.
+        </p>
+    }
+    else if (User.IsInRole("Vendor"))
+    {
+        <p class="text-muted">
+            Your packaging statistics.
+        </p>
+    }
+
 </div>

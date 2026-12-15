@@ -128,8 +128,8 @@ namespace SparePackaging.WebAPI.Controllers
 
             var jwtTokenVm = await _authService.RefreshJwtToken(tokenVm);
 
-            if (jwtTokenVm != null && string.IsNullOrEmpty(jwtTokenVm.JwtToken))
-                return BadRequest(ApiResponseBuilder.GenerateBadRequest("Refresh failed", $"{jwtTokenVm.Error}"));
+            if (jwtTokenVm == null || string.IsNullOrEmpty(jwtTokenVm.JwtToken) ||string.IsNullOrEmpty(jwtTokenVm.RefreshToken))
+                return BadRequest(ApiResponseBuilder.GenerateBadRequest("Refresh failed", $"{jwtTokenVm?.Error ?? "Invalid Token"}"));
 
             return Ok(ApiResponseBuilder.GenerateOK(jwtTokenVm, 200, "OK", "Token refreshed successfully"));
         }

@@ -1,9 +1,11 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using FluentValidation;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using SparePackaging.Application.AppSettings;
 using SparePackaging.Application.Dtos;
+using SparePackaging.Application.Helpers.Extensions;
 using SparePackaging.Application.IServices;
 using SparePackaging.Application.ViewModels;
 using SparePackaging.Domain.Interfaces;
@@ -25,12 +27,14 @@ namespace SparePackaging.Application.Services
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly JwtSettings _jwtSettings;
         private readonly IUnitOfWork _unitOfwork;
-        public AuthService(UserManager<ApplicationUser> userManager, IOptions<JwtSettings> jwtsettings, IUnitOfWork unitOfWork, RoleManager<IdentityRole> roleManager)
+        private readonly IValidator<RegisterDto> _registerValidator;
+        public AuthService(UserManager<ApplicationUser> userManager, IOptions<JwtSettings> jwtsettings, IUnitOfWork unitOfWork, RoleManager<IdentityRole> roleManager, IValidator<RegisterDto> registerValidator)
         {
             _userManager = userManager;
             _jwtSettings = jwtsettings.Value;
             _unitOfwork = unitOfWork;
             _roleManager = roleManager;
+            _registerValidator = registerValidator;
         }
 
 
@@ -97,16 +101,23 @@ namespace SparePackaging.Application.Services
                 jwttokenVm.Error = "Invalid input";
                 return jwttokenVm;
             }
-            if (string.IsNullOrEmpty(registerDto.UserName))
+            //if (string.IsNullOrEmpty(registerDto.UserName))
+            //{
+            //    jwttokenVm.Error = "User Name is required";
+            //    return jwttokenVm;
+            //}
+            //if (string.IsNullOrEmpty(registerDto.Password))
+            //{
+            //    jwttokenVm.Error = "Password is required";
+            //    return jwttokenVm;
+            //}
+            var validationResult = await _registerValidator.ValidateAsync(registerDto);
+            if(!validationResult.IsValid)
             {
-                jwttokenVm.Error = "User Name is required";
+                jwttokenVm.Error = string.Join(",", validationResult.GetValidationError());
                 return jwttokenVm;
             }
-            if (string.IsNullOrEmpty(registerDto.Password))
-            {
-                jwttokenVm.Error = "Password is required";
-                return jwttokenVm;
-            }
+
             var existingUser = await _userManager.FindByNameAsync(registerDto.Name);
             if (existingUser != null)
             {
@@ -166,7 +177,7 @@ namespace SparePackaging.Application.Services
                 jwttokenVm.Error = string.Empty;
                 return jwttokenVm;
                 //Set these into JwtTokenVm
-                return jwttokenVm;
+                
             }
         }
         private async Task<string> GenerateRefreshToken(string UserId)

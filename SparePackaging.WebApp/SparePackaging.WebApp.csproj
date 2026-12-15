@@ -4,6 +4,17 @@
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>b9eb7697-cae3-4a1d-9d93-c3983318dab0</UserSecretsId>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Folder Include="Helpers\" />
+    <Folder Include="Pages\Packaging\" />
+    <Folder Include="Pages\Vendor\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SparePackaging.WebAPI\SparePackaging.WebAPI.csproj" />
+  </ItemGroup>
 
 </Project>
