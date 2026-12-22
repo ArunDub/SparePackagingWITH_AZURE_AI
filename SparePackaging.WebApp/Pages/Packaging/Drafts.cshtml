@@ -1,0 +1,108 @@
+﻿@page
+@model SparePackaging.WebApp.Pages.Packaging.DraftsModel
+
+@{
+    ViewData["Title"] = "My Drafts";
+    Layout = "_DashboardLayout";
+}
+
+<div class="container-fluid">
+
+    <div class="mb-4">
+        <h3 class="fw-bold">My Drafts</h3>
+        <p class="text-muted">Manage your saved packaging drafts.</p>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-body">
+
+            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <div class="alert alert-danger">
+                    @Model.ErrorMessage
+                </div>
+            }
+            else if (!Model.Drafts.Any())
+            {
+                <div class="alert alert-info mb-0">
+                    No draft documents found.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Draft ID</th>
+                                <th>Item Code</th>
+                                <th>Description</th>
+                                <th>Tertiary</th>
+                                <th>Created Date</th>
+                                <th>Modified Date</th>
+                                <th>Status</th>                                
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var item in Model.Drafts)
+                            {
+                                <tr>
+                                    <td>@item.Id</td>
+
+                                    <td class="fw-semibold">
+                                        @item.ItemCode
+                                    </td>
+
+                                    <td>@item.ItemDescription</td>
+                                    <td>
+                                        @if (item.IsTertiary)
+                                        {
+                                            <span class="badge bg-success">Yes</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">No</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @item.CreatedDate.ToString("dd-MM-yyyy")
+                                    </td>
+
+                                    <td>
+                                        @(item.ModifiedDate?.ToString("dd-MM-yyyy") ?? "-")
+                                    </td>
+
+                                    <td>
+                                        <span class="badge bg-warning text-dark">
+                                            @item.Status
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <a asp-page="/Packaging/Entry"
+                                           asp-route-id="@item.Id"
+                                           class="btn btn-primary btn-sm">
+                                            Edit
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>

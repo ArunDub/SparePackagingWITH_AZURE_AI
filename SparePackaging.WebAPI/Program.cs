@@ -17,6 +17,7 @@ using SparePackaging.Application.Services;
 using SparePackaging.Domain.Interfaces;
 using SparePackaging.Infrastructure.AppdbContext;
 using SparePackaging.Infrastructure.Repositories;
+using SparePackaging.Infrastructure.Services;
 using SparePackaging.WebAPI.MiddleWare;
 using System;
 using System.Collections.Generic;
@@ -55,6 +56,10 @@ var audience = jwtSettings["Audience"];
 var expiry = jwtSettings["AccessTokenExpiryMinutes"];
 builder.Services.Configure<JwtSettings>(jwtSettings);
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.Configure<ImageStorageOptions>(builder.Configuration.GetSection("ImageStorage"));
+
+builder.Services.AddScoped<IImageStorageService,ImageStorageService>();
+
 builder.Services.AddValidatorsFromAssemblyContaining<RegisterDtoValidator>();
 //Add Authentication
 builder.Services.AddAuthentication(options =>

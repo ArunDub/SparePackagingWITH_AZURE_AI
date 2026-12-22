@@ -1,28 +1,36 @@
 ﻿using AutoMapper;
 using SparePackaging.Application.IServices;
+using SparePackaging.Application.Services;
 using SparePackaging.Domain.Interfaces;
 using SparePackaging.Domain.Models;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
-namespace SparePackaging.Application.Services
+public class DataService : IDataService
 {
-    public class DataService : IDataService
+    private readonly IUnitOfWork _unitOfwork;
+    private readonly IMapper _mapper;
+
+    public IVendorItemService VendorItemService { get; }
+
+    public IVendorMasterRepository VendorMasterService { get; }
+
+    public IPackagingService PackagingService { get; }
+    public ICountryMasterService CountryMasterService { get; }
+    public DataService(
+        IUnitOfWork unitOfwork,
+        IMapper mapper,
+        IRepository<VendorMaster> VendorMasterRepo,
+        IRepository<VendorItem> VendorItemRepo
+        //ICountryMasterService countryMasterService 
+        )
     {
-        private readonly IUnitOfWork _unitOfwork;
-        private readonly IMapper _mapper;
-        public IVendorItemService VendorItemService { get; }
+        _unitOfwork = unitOfwork;
+        _mapper = mapper;
 
-        public IVendorMasterRepository VendorMasterService { get; }
+        VendorMasterService = new VendorMasterService(_unitOfwork, _mapper, VendorMasterRepo);
 
-        public DataService(IUnitOfWork unitOfwork, IMapper mapper,IRepository<VendorMaster>VendorMasterRepo,IRepository<VendorItem> VendorItemRepo)
-        {
-            _unitOfwork = unitOfwork;
-            _mapper = mapper;
-            VendorMasterService = new VendorMasterService(_unitOfwork, _mapper, VendorMasterRepo);
-            VendorItemService = new VendorItemService(_unitOfwork, _mapper, VendorItemRepo);
-        }
+        VendorItemService = new VendorItemService(_unitOfwork, _mapper, VendorItemRepo);
 
+        PackagingService = new PackagingService(_unitOfwork, _mapper);
+        CountryMasterService = new CountryMasterService(_unitOfwork, _mapper);
     }
 }

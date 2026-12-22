@@ -1,0 +1,16 @@
+﻿namespace SparePackaging.Application.Dtos
+{
+    public class VendorInformationDto
+    {
+        public string? VendorName { get; set; }
+        public string? ItemNo { get; set; }
+        public string? MobileNo { get; set; }
+        public int? CountryId { get; set; }
+        public string? Remark { get; set; }
+        public string? ItemFamily { get; set; }
+        public string? ContactPerson { get; set; }
+        public string? Email { get; set; }
+        public string? PlantCode { get; set; }
+        public string? SupplierCategory { get; set; }
+    }
+}

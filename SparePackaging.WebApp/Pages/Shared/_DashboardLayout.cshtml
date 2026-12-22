@@ -1,15 +1,26 @@
-﻿<!DOCTYPE html>
+﻿@{
+    var currentPage = ViewContext.RouteData.Values["page"]?.ToString();
+}
+
+<!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="utf-8" />
 
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1" />
 
     <title>@ViewData["Title"] - Spare Packaging</title>
 
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
 
-    <link rel="stylesheet" href="~/css/dashboard.css" />
+    <link rel="stylesheet"
+          href="~/css/dashboard.css"
+          asp-append-version="true" />
+
 </head>
 
 <body>
@@ -23,31 +34,43 @@
 
         <div class="menu-title">MAIN MENU</div>
 
-        <a asp-page="/Index" class="menu-link active">
+        <a asp-page="/Index"
+           class="menu-link @(currentPage == "/Index" ? "active" : "")">
             Dashboard
         </a>
 
         @if (User.IsInRole("Admin"))
         {
-            <span class="menu-link disabled-link">
+            <a asp-page="/Vendor/Index"
+               class="menu-link @(currentPage == "/Vendor/Index" ? "active" : "")">
                 Vendor Master
-            </span>
+            </a>
 
-            <span class="menu-link disabled-link">
+            <a asp-page="/VendorItems/Index"
+               class="menu-link @(currentPage == "/VendorItems/Index" ? "active" : "")">
                 Vendor Items
-            </span>
+            </a>
 
             <span class="menu-link disabled-link">
                 User Management
             </span>
         }
 
-        <span class="menu-link disabled-link">
-            Packaging
-        </span>
+        @if (User.IsInRole("Vendor"))
+        {
+            <a asp-page="/MyItems/Index"
+               class="menu-link @(currentPage == "/MyItems/Index" ? "active" : "")">
+                My Items
+            </a>
+
+            <a asp-page="/Packaging/Drafts"
+               class="menu-link @(currentPage == "/Packaging/Drafts" ? "active" : "")">
+                My Drafts
+            </a>
+        }
 
         <span class="menu-link disabled-link">
-            Draft Documents
+            Packaging
         </span>
 
         <span class="menu-link disabled-link">
@@ -82,8 +105,15 @@
 
             <strong>Spare Packaging System</strong>
 
-            <div>
-                @User.Identity?.Name
+            <div class="user-profile">
+
+                <div class="user-avatar">
+                    @((User.Identity?.Name ?? "U").FirstOrDefault().ToString().ToUpperInvariant())
+                </div>
+
+                <span class="user-name">
+                    @User.Identity?.Name
+                </span>
 
                 @if (User.IsInRole("Admin"))
                 {
@@ -91,6 +121,14 @@
                         Administrator
                     </span>
                 }
+
+                @if (User.IsInRole("Vendor"))
+                {
+                    <span class="badge bg-success">
+                        Vendor
+                    </span>
+                }
+
             </div>
 
         </header>
@@ -102,14 +140,19 @@
         </main>
 
         <footer class="dashboard-footer">
+
             &copy; @DateTime.Now.Year Spare Packaging System
+
         </footer>
 
     </div>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
     @await RenderSectionAsync("Scripts", required: false)
 
 </body>
+
 </html>

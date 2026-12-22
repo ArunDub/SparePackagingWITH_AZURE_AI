@@ -25,7 +25,7 @@
             <div class="stat-card">
 
                 <h6>Total Vendors</h6>
-                <h2>—</h2>
+                <h2>@(Model.Dashboard?.TotalVendors?.ToString() ?? "—")</h2>
                 <p>Registered Vendors</p>
 
             </div>
@@ -37,7 +37,7 @@
             <div class="stat-card card-cyan">
 
                 <h6>Total Vendor Items</h6>
-                <h2>—</h2>
+                <h2>@(Model.Dashboard?.TotalVendorItems.ToString() ?? "—")</h2>
                 <p>All Registered Items</p>
 
             </div>
@@ -51,7 +51,7 @@
             <div class="stat-card card-cyan">
 
                 <h6>My Items</h6>
-                <h2>—</h2>
+                <h2>@(Model.Dashboard?.TotalVendorItems.ToString() ?? "—")</h2>
                 <p>My Registered Items</p>
 
             </div>
@@ -66,7 +66,7 @@
             <div class="stat-card card-orange">
 
                 <h6>Draft Documents</h6>
-                <h2>—</h2>
+                <h2>@(Model.Dashboard?.DraftDocuments?.ToString() ?? "—")</h2>
                 <p>Pending Submissions</p>
 
             </div>
@@ -78,7 +78,7 @@
             <div class="stat-card card-green">
 
                 <h6>Final Documents</h6>
-                <h2>—</h2>
+                <h2>@(Model.Dashboard?.FinalDocuments?.ToString() ?? "—")</h2>
                 <p>Submitted Documents</p>
 
             </div>
@@ -90,7 +90,7 @@
             <div class="stat-card card-red">
 
                 <h6>Send Back Documents</h6>
-                <h2>—</h2>
+                <h2>@(Model.Dashboard?.SendBackDocuments?.ToString() ?? "—")</h2>
                 <p>Returned Documents</p>
 
             </div>
@@ -99,6 +99,12 @@
     }
 
 </div>
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-danger">
+        @Model.ErrorMessage
+    </div>
+}
 
 <div class="dashboard-panel mt-4">
 

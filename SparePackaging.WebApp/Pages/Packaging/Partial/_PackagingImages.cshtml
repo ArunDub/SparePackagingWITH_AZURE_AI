@@ -1,0 +1,28 @@
+﻿@model SparePackaging.WebApp.Models.ImageUploadVm
+
+<!-- Normal Packaging Images -->
+
+<partial name="/Pages/Packaging/Partial/_ImageUpload.cshtml"
+         model="Model" />
+
+
+<!-- EPR Images -->
+@{
+    var eprUpload = new SparePackaging.WebApp.Models.ImageUploadVm
+    {
+        SectionKey = Model.SectionKey,
+        ImageType = "EPR",
+        FieldPrefix = Model.FieldPrefix,
+        Title = "EPR Compliance Images",
+        MaxFiles = Model.MaxFiles
+    };
+}
+
+<div class="epr-upload-container"
+     data-section="@Model.SectionKey"
+     hidden>
+
+    <partial name="/Pages/Packaging/Partial/_ImageUpload.cshtml"
+             model="eprUpload" />
+
+</div>

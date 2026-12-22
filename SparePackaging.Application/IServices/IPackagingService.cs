@@ -1,0 +1,12 @@
+﻿using SparePackaging.Application.Dtos;
+using SparePackaging.Application.ViewModels;
+namespace SparePackaging.Application.IServices
+{
+    public interface IPackagingService
+    {
+        Task<int> SaveDraftAsync(PackagingEntryDto dto, int vendorId, string userId);
+
+        Task<PackagingEntryVm?> GetByIdAsync(int id, int vendorId);
+        Task<List<PackagingDraftVm>> GetDraftsAsync(int vendorId);
+    }
+}

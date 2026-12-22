@@ -9,8 +9,6 @@
 
   <ItemGroup>
     <Folder Include="Helpers\" />
-    <Folder Include="Pages\Packaging\" />
-    <Folder Include="Pages\Vendor\" />
   </ItemGroup>
 
   <ItemGroup>

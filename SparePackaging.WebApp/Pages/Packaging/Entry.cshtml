@@ -1,0 +1,113 @@
+﻿@page
+@model SparePackaging.WebApp.Pages.Packaging.EntryModel
+
+@{
+    ViewData["Title"] = Model.IsEditMode
+        ? "Edit Draft"
+        : "New Packaging Entry";
+
+    Layout = "_DashboardLayout";
+}
+
+<div class="container-fluid">
+
+    <div class="mb-4">
+
+        <h3>
+            @(Model.IsEditMode ? "Edit Draft" : "New Packaging Entry")
+        </h3>
+
+        <p class="text-muted">
+            Item Code: <strong>@Model.ItemCode</strong>
+        </p>
+
+    </div>
+
+    <form method="post"
+          asp-page-handler="SaveDraft">
+
+        <!-- Hidden Fields -->
+
+        <input type="hidden" asp-for="Input.Id" />
+
+        <input type="hidden" asp-for="Input.VendorItemId" />
+
+        <input type="hidden" asp-for="Input.IsTertiary" />
+
+
+        <!-- Validation Summary -->
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div asp-validation-summary="All"
+                 class="alert alert-danger">
+            </div>
+        }
+
+
+        <!-- Vendor Information -->
+
+        <partial name="/Pages/Packaging/Partial/_VendorInformation.cshtml"
+                 model="Model" />
+
+
+        <!-- Primary Packaging -->
+
+        <partial name="/Pages/Packaging/Partial/_PrimaryPackaging.cshtml"
+                 model="Model" />
+
+
+        <!-- Secondary Packaging -->
+
+        <partial name="/Pages/Packaging/Partial/_SecondaryPackaging.cshtml"
+                 model="Model" />
+
+
+        <!-- Tertiary Packaging -->
+
+        @if (Model.Input.IsTertiary)
+        {
+            <partial name="/Pages/Packaging/Partial/_TertiaryPackaging.cshtml"
+                     model="Model" />
+        }
+
+
+        <!-- Additional Packaging -->
+
+        <partial name="/Pages/Packaging/Partial/_AdditionalPackaging.cshtml"
+                 model="Model" />
+
+
+        <!-- Action Buttons -->
+
+        <div class="d-flex justify-content-end gap-3 mt-4 mb-4">
+
+            <a asp-page="/MyItems/Index"
+               class="btn btn-outline-secondary px-4">
+
+                Back
+
+            </a>
+
+            <button type="submit"
+                    class="btn btn-primary px-4"
+                    formnovalidate>
+
+                Save Draft
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+@section Scripts
+{
+    <script src="~/js/packaging-entry.js"
+            asp-append-version="true"></script>
+
+    <script src="~/js/image-upload.js"
+            asp-append-version="true"></script>
+}

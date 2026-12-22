@@ -1,0 +1,30 @@
+﻿@model SparePackaging.WebApp.Models.ImageUploadVm
+
+<div class="image-uploader border rounded-3 p-3 mt-4"
+     data-section="@Model.SectionKey"
+     data-image-type="@Model.ImageType"
+     data-field-prefix="@Model.FieldPrefix"
+     data-max-files="@Model.MaxFiles"
+     data-upload-url="@Url.Page("/Packaging/Entry", "UploadImage")"
+     data-preview-url="@Url.Page("/Packaging/Entry", "PreviewImage")"
+     data-remove-url="@Url.Page("/Packaging/Entry", "RemoveImage")">
+
+    <h6 class="fw-bold mb-3">
+        @Model.Title
+    </h6>
+
+    <input type="file"
+           class="form-control image-file"
+           accept="image/jpeg,image/png"
+           multiple />
+
+    <small class="text-muted">
+        JPG, JPEG or PNG. Maximum @Model.MaxFiles images.
+    </small>
+
+    <div class="image-message text-danger mt-2"></div>
+
+    <div class="image-preview-list d-flex flex-wrap gap-3 mt-3">
+    </div>
+
+</div>

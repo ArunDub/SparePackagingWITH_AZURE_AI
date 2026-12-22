@@ -1,0 +1,158 @@
+﻿@page
+@model SparePackaging.WebApp.Pages.MyItems.IndexModel
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "My Items";
+}
+
+<div class="vendor-container">
+
+    <div class="vendor-header">
+        <div>
+            <h2>My Items</h2>
+            <p>Select an item for packaging entry</p>
+        </div>
+
+        <span class="vendor-count">
+            @Model.VendorItems.Count() Items
+        </span>
+    </div>
+
+    <div class="vendor-table-card">
+
+        <div class="table-responsive">
+
+            <table class="table table-hover vendor-table">
+
+                <thead>
+                    <tr>
+                        <th>Document ID</th>
+                        <th>Item Code</th>
+                        <th>Sale Unit</th>
+                        <th>Item Description</th>
+                        <th>Status</th>
+                        <th>Select Tertiary</th>
+                        <th>Action</th>
+                        <th>Open Draft</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in Model.VendorItems)
+                    {
+                        var formId = $"create-form-{item.Id}";
+
+                        <tr>
+
+                            <td>@(item.DocumentId ?? "-")</td>
+
+                            <td class="vendor-code">
+                                @item.ItemCode
+                            </td>
+
+                            <td>@item.SaleUnit</td>
+
+                            <td>@item.ItemDescription</td>
+
+                            <td>
+
+                                @if (item.PackagingStatus == "Draft")
+                                {
+                                    <span class="badge bg-warning">
+                                        Draft
+                                    </span>
+                                }
+                                else if (item.FinalPackagingId.HasValue)
+                                {
+                                    <span class="badge bg-info">
+                                        @item.PackagingStatus
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">
+                                        Not Created
+                                    </span>
+                                }
+
+                            </td>
+
+                            <td class="text-center">
+
+                                <input type="checkbox"
+                                       class="form-check-input"
+                                       name="isTertiary"
+                                       value="true"
+                                       form="@formId"
+                                       checked="@item.IsTertiary"
+                                       disabled="@(item.DraftId.HasValue || item.FinalPackagingId.HasValue)" />
+
+                            </td>
+
+                            <td>
+
+                                @if (item.FinalPackagingId.HasValue)
+                                {
+                                    <button class="btn btn-success btn-sm"
+                                            disabled>
+                                        Update
+                                    </button>
+                                }
+                                else if (item.DraftId.HasValue)
+                                {
+                                    <button class="btn btn-primary btn-sm"
+                                            disabled>
+                                        Create
+                                    </button>
+                                }
+                                else
+                                {
+                                    <form method="get"
+                                          asp-page="/Packaging/Entry"
+                                          id="@formId">
+
+                                        <input type="hidden"
+                                               name="vendorItemId"
+                                               value="@item.Id" />
+
+                                        <button type="submit"
+                                                class="btn btn-primary btn-sm">
+                                            Create
+                                        </button>
+
+                                    </form>
+                                }
+
+                            </td>
+
+                            <td>
+
+                                @if (item.DraftId.HasValue)
+                                {
+                                    <a asp-page="/Packaging/Entry"
+                                       asp-route-id="@item.DraftId"
+                                       class="btn btn-outline-primary btn-sm">
+                                        Open Draft
+                                    </a>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-outline-secondary btn-sm"
+                                            disabled>
+                                        Open Draft
+                                    </button>
+                                }
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+</div>

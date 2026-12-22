@@ -1,0 +1,94 @@
+﻿@page
+@model SparePackaging.WebApp.Pages.Vendor.IndexModel
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Vendor Master";
+}
+
+<div class="vendor-container">
+
+    <div class="vendor-header">
+        <div>
+            <h2>Vendor Master</h2>
+            <p>Manage registered vendors</p>
+        </div>
+
+        <span class="vendor-count">
+            @Model.Vendors.Count() Vendors
+        </span>
+    </div>
+
+    <div class="vendor-table-card">
+
+        <div class="vendor-toolbar">
+            <input type="search"
+                   id="vendorSearch"
+                   class="form-control"
+                   placeholder="Search vendors..." />
+        </div>
+
+        <div class="table-responsive">
+            <table class="table vendor-table" id="vendorTable">
+
+                <thead>
+                    <tr>
+                        <th>Vendor Code</th>
+                        <th>Vendor Name</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var vendor in Model.Vendors)
+                    {
+                        <tr>
+                            <td class="vendor-code">
+                                @vendor.VendorCode
+                            </td>
+
+                            <td>@vendor.VendorName</td>
+
+                            <td>
+                                @if (vendor.IsActive == true)
+                                {
+                                    <span class="vendor-active">
+                                        Active
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="vendor-inactive">
+                                        Inactive
+                                    </span>
+                                }
+                            </td>
+                        </tr>
+                    }
+
+                    @if (!Model.Vendors.Any())
+                    {
+                        <tr>
+                            <td colspan="3" class="text-center">
+                                No vendors found.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById("vendorSearch")
+        .addEventListener("input", function () {
+
+            const search = this.value.toLowerCase();
+
+            document.querySelectorAll("#vendorTable tbody tr")
+                .forEach(row => {
+                    row.style.display =row.textContent.toLowerCase().includes(search) ? "" : "none";
+                });
+        });
+</script>

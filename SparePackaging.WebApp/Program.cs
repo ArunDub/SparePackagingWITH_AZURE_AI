@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using SparePackaging.Application.AppSettings;
+using SparePackaging.Domain.Interfaces;
 using SparePackaging.WebApp.Handlers;
 using SparePackaging.WebApp.Models;
 using SparePackaging.WebApp.Services.Implementation;
@@ -22,6 +23,12 @@ builder.Services.AddHttpClient("SparePackagingSecureApi", client =>
 builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("JwtSettings"));
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
+builder.Services.AddScoped<IVendorMasterService, VendorMasterService>();
+builder.Services.AddScoped<IVendorItemService, VendorItemService>();
+builder.Services.AddScoped<IPackagingService,PackagingService>();
+builder.Services.AddScoped<ICountryMasterService,CountryMasterService>();
+builder.Services.AddScoped<IPackagingImageService,PackagingImageService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddTransient<AuthTokenHandler>();
 //Coockie Settings

@@ -8,5 +8,7 @@ namespace SparePackaging.Application.IServices
     {
         IVendorItemService VendorItemService { get; }
         IVendorMasterRepository VendorMasterService { get; }
+        IPackagingService PackagingService { get; }
+        ICountryMasterService CountryMasterService { get; }
     }
 }

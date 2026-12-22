@@ -223,10 +223,14 @@ namespace SparePackaging.Application.Services
             claims.Add(new Claim("usrId", newUser.Id));
             claims.Add(new Claim("email", newUser.Email));
             claims.Add(new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()));
-            new Claim(JwtRegisteredClaimNames.Iat, unixepochDatestr, ClaimValueTypes.Integer64);
+            claims.Add(new Claim(JwtRegisteredClaimNames.Iat,unixepochDatestr, ClaimValueTypes.Integer64));
             if (!string.IsNullOrEmpty(newUser.FullName))
             {
                 claims.Add(new Claim("name", newUser.FullName));
+            }
+            if (newUser.VendorId > 0)
+            {
+                claims.Add(new Claim("vendorId", newUser.VendorId.ToString()));
             }
             //Get User Roles
             var Roles = await _userManager.GetRolesAsync(newUser);

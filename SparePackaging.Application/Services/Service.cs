@@ -6,6 +6,7 @@ using SparePackaging.Domain.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Linq.Expressions;
 using System.Reflection.Metadata.Ecma335;
 using System.Text;
 
@@ -82,6 +83,18 @@ namespace SparePackaging.Application.Services
             }
             var createdDto = _mapper.Map<Tvm>(model);
             return createdDto;
+        }
+
+        public async Task<int>CountAsync()
+         {
+          int count  = await _repository.CountAsync();
+            return count;
+        }
+
+       public async Task<int> CountAsync(Expression<Func<Tmodel, bool>> Predicate)
+        {
+            var count = await _repository.CountAsync(Predicate);
+            return count;
         }
     }
 }

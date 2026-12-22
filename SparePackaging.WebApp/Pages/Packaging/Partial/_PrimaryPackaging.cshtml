@@ -1,0 +1,91 @@
+﻿@model SparePackaging.WebApp.Pages.Packaging.EntryModel
+
+<div class="card mb-4">
+
+    <div class="packaging-section-header">
+        Primary Packaging
+    </div>
+
+    <div class="card-body">
+
+        <div class="row g-3">
+
+            <div class="col-md-4">
+                <label class="form-label">Packaging Type</label>
+                <input asp-for="Input.PrimaryPackaging.PackagingType"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Length</label>
+                <input asp-for="Input.PrimaryPackaging.LengthValue"
+                       type="text"
+                       inputmode="decimal"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Width</label>
+                <input asp-for="Input.PrimaryPackaging.WidthValue"
+                       type="text"
+                       inputmode="decimal"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Height</label>
+                <input asp-for="Input.PrimaryPackaging.HeightValue"
+                       type="text"
+                       inputmode="decimal"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">GSM</label>
+                <input asp-for="Input.PrimaryPackaging.GSM"
+                       type="text"
+                       inputmode="decimal"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Material</label>
+                <input asp-for="Input.PrimaryPackaging.Material"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Grade</label>
+                <input asp-for="Input.PrimaryPackaging.Grade"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Ply</label>
+                <input asp-for="Input.PrimaryPackaging.Ply"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Packing Method</label>
+                <input asp-for="Input.PrimaryPackaging.PackingMethod"
+                       class="form-control" />
+            </div>
+
+        </div>
+        @{
+            var primaryImageUpload =
+                new SparePackaging.WebApp.Models.ImageUploadVm
+                {
+                    SectionKey = "Primary",
+                    ImageType = "Packaging",
+                    FieldPrefix = "Input.PrimaryPackaging.Images",
+                    Title = "Primary Packaging Images"
+                };
+        }
+
+        <partial name="/Pages/Packaging/Partial/_ImageUpload.cshtml"
+                 model="primaryImageUpload" />
+    </div>
+
+</div>

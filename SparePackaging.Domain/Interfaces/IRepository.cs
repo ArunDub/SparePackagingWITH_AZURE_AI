@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq.Expressions;
 using System.Text;
 
 namespace SparePackaging.Domain.Interfaces
@@ -11,5 +12,7 @@ namespace SparePackaging.Domain.Interfaces
         public void  Create(Tmodel model);
         public void Update(Tmodel model);
         public void Delete(Tmodel model);
+        Task<int> CountAsync();
+        Task<int> CountAsync(Expression<Func<Tmodel, bool>> predicate);
     }
 }

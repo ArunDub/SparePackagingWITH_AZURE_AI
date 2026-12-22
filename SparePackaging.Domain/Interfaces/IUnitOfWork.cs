@@ -12,6 +12,8 @@ namespace SparePackaging.Domain.Interfaces
         IVendorMaster VendorMaster{ get; }
         IVendorItem VendorItem  { get; }
         public IRefreshTokenRepository RefreshTokenRepository { get; }
+        ICountryMaster CountryMaster { get; }
+        public IPackagingMaster PackagingMaster { get; }
 
         Task<int> SaveChangesAsync();
     }

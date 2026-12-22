@@ -72,15 +72,15 @@ namespace SparePackaging.WebAPI.Controllers
             //"name": "xyzvendor",
             //"profileImage": ""
             /////////////////////////////////////
-            
-                  //          vendorId": 4,
-                  //"userName": "Admin",
-                  //"password": "Admin@123",
-                  //"confirmedPassword": "Admin@123",
-                  //"email": "admin@gmail.com",
-                  //"phoneNumber": "8366270489",
-                  //"name": "Admin",
-                  //"profileImage": "string"
+
+            //          vendorId": 4,
+            //"userName": "Admin",
+            //"password": "Admin@123",
+            //"confirmedPassword": "Admin@123",
+            //"email": "admin@gmail.com",
+            //"phoneNumber": "8366270489",
+            //"name": "Admin",
+            //"profileImage": "string"
 
 
             if (loginDto == null)

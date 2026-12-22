@@ -1,0 +1,125 @@
+﻿@model SparePackaging.WebApp.Pages.Packaging.EntryModel
+
+<div class="card border mb-3 additional-section"
+     data-type="12"
+     hidden="@(!Model.Input.IsOtherSelected)">
+
+    <div class="card-header bg-light d-flex
+        justify-content-between align-items-center">
+
+        <strong>Others Packaging</strong>
+
+        <button type="button"
+                class="btn btn-outline-danger btn-sm remove-additional">
+            Remove
+        </button>
+
+    </div>
+
+    <div class="card-body">
+
+        <input type="hidden"
+               asp-for="Input.IsOtherSelected"
+               class="additional-selected" />
+
+        <div class="row g-3">
+
+            <div class="col-md-4">
+                <label class="form-label">Length</label>
+
+                <input asp-for="Input.OthersPackaging.LengthValue"
+                       type="text"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Width</label>
+
+                <input asp-for="Input.OthersPackaging.WidthValue"
+                       type="text"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Height</label>
+
+                <input asp-for="Input.OthersPackaging.HeightValue"
+                       type="text"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Weight</label>
+
+                <input asp-for="Input.OthersPackaging.WeightValue"
+                       type="text"
+                       class="form-control" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">No. of Ply</label>
+
+                <input asp-for="Input.OthersPackaging.NoOfPly"
+                       type="text"
+                       inputmode="numeric"
+                       class="form-control" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">No. of Semi Craft</label>
+
+                <input asp-for="Input.OthersPackaging.NoOfSemiCraft"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">No. of Virgin Craft</label>
+
+                <input asp-for="Input.OthersPackaging.NoOfVirginCraft"
+                       class="form-control" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Flute Combination</label>
+
+                <input asp-for="Input.OthersPackaging.FluteCombination"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Box GSM</label>
+
+                <input asp-for="Input.OthersPackaging.BoxGSM"
+                       type="text"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Bursting Strength</label>
+
+                <input asp-for="Input.OthersPackaging.BurstingStrength"
+                       type="text"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Moisture</label>
+
+                <input asp-for="Input.OthersPackaging.Moisture"
+                       type="text"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">EPR Compliance</label>
+
+                <select asp-for="Input.OthersPackaging.EprCompliance"
+                        class="form-select">
+
+                    <option value="">-- Select --</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+
+                </select>
+            </div>
+
+        </div>
+    </div>
+</div>

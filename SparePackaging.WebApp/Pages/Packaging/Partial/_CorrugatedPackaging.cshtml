@@ -1,0 +1,125 @@
+﻿@model SparePackaging.WebApp.Pages.Packaging.EntryModel
+
+<div class="card border mb-3 additional-section"
+     data-type="11"
+     hidden="@(!Model.IsCorrugatedSelected)">
+
+    <div class="card-header bg-light d-flex
+        justify-content-between align-items-center">
+
+        <strong>Corrugated Packaging</strong>
+
+        <button type="button"
+                class="btn btn-outline-danger btn-sm remove-additional">
+            Remove
+        </button>
+    </div>
+
+    <div class="card-body">
+
+        <input type="hidden"
+               asp-for="IsCorrugatedSelected"
+               class="additional-selected" />
+
+        <div class="row g-3">
+
+            <div class="col-md-4">
+                <label class="form-label">Length</label>
+
+                <input asp-for="Input.Additional11Packaging.LengthValue"
+                       type="text"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Width</label>
+
+                <input asp-for="Input.Additional11Packaging.WidthValue"
+                       type="text"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Height</label>
+
+                <input asp-for="Input.Additional11Packaging.HeightValue"
+                       type="text"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Weight</label>
+
+                <input asp-for="Input.Additional11Packaging.WeightValue"
+                       type="text"
+                       class="form-control" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">No. of Ply</label>
+
+                <input asp-for="Input.Additional11Packaging.NoOfPly"
+                       type="text"
+                       inputmode="numeric"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">No. of Semi Craft</label>
+
+                <input asp-for="Input.Additional11Packaging.NoOfSemiCraft"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">No. of Virgin Craft</label>
+
+                <input asp-for="Input.Additional11Packaging.NoOfVirginCraft"
+                       class="form-control" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Flute Combination</label>
+
+                <input asp-for="Input.Additional11Packaging.FluteCombination"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Box GSM</label>
+
+                <input asp-for="Input.Additional11Packaging.BoxGSM"
+                       type="text"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Bursting Strength</label>
+
+                <input asp-for="Input.Additional11Packaging.BurstingStrength"
+                       type="text"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Moisture</label>
+
+                <input asp-for="Input.Additional11Packaging.Moisture"
+                       type="text"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">EPR Compliance</label>
+
+                <select asp-for="Input.Additional11Packaging.EprCompliance"
+                        class="form-select">
+
+                    <option value="">-- Select --</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+
+                </select>
+            </div>
+
+        </div>
+    </div>
+</div>

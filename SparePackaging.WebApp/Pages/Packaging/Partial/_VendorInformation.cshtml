@@ -1,0 +1,91 @@
+﻿@model SparePackaging.WebApp.Pages.Packaging.EntryModel
+<div class="card mb-4">
+
+    <div class="packaging-section-header">
+        Vendor Information
+    </div>
+
+    <div class="card-body">
+
+        <div class="row g-3">
+
+            <div class="col-md-4">
+                <label class="form-label">Vendor Name</label>
+                <input asp-for="Input.VendorInformation.VendorName"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Item Number</label>
+                <input asp-for="Input.VendorInformation.ItemNo"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Item Family</label>
+                <input asp-for="Input.VendorInformation.ItemFamily"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Contact Person</label>
+                <input asp-for="Input.VendorInformation.ContactPerson"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Mobile Number</label>
+                <input asp-for="Input.VendorInformation.MobileNo"
+                       maxlength="10"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Email</label>
+                <input asp-for="Input.VendorInformation.Email"
+                       type="email"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Plant Code</label>
+                <input asp-for="Input.VendorInformation.PlantCode"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Supplier Category</label>
+                <select asp-for="Input.VendorInformation.SupplierCategory"
+                        class="form-select">
+
+                    <option value="">-- Select Supplier Category --</option>
+                    <option value="Domestic">Domestic</option>
+                    <option value="Export">Export</option>
+
+                </select>
+            </div>
+            <div class="col-md-4">
+
+                <label class="form-label">Country of Origin</label>
+
+                <select asp-for="Input.VendorInformation.CountryId"
+                        asp-items="Model.Countries"
+                        class="form-select">
+
+                    <option value="">-- Select Country --</option>
+
+                </select>
+
+            </div>
+            <div class="col-md-12">
+                <label class="form-label">Remark</label>
+                <textarea asp-for="Input.VendorInformation.Remark"
+                          class="form-control"
+                          rows="2"></textarea>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

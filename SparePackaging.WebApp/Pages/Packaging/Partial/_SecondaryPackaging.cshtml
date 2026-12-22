@@ -1,0 +1,124 @@
+﻿@model SparePackaging.WebApp.Pages.Packaging.EntryModel
+<div class="card mb-4">
+
+    <div class="packaging-section-header">
+        Secondary Packaging
+    </div>
+
+    <div class="card-body">
+
+        <div class="row g-3">
+
+            <div class="col-md-4">
+                <label class="form-label">Length</label>
+                <input asp-for="Input.SecondaryPackaging.LengthValue"
+                       type="text"
+                       inputmode="decimal"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Width</label>
+                <input asp-for="Input.SecondaryPackaging.WidthValue"
+                       type="text"
+                       inputmode="decimal"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Height</label>
+                <input asp-for="Input.SecondaryPackaging.HeightValue"
+                       type="text"
+                       inputmode="decimal"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Gross Weight</label>
+                <input asp-for="Input.SecondaryPackaging.WeightValue"
+                       type="text"
+                       inputmode="decimal"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Carton No. of Ply</label>
+                <input asp-for="Input.SecondaryPackaging.NoOfPly"
+                       type="text"
+                       inputmode="decimal"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">No. of Semi Craft</label>
+                <input asp-for="Input.SecondaryPackaging.NoOfSemiCraft"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">No. of Virgin Craft</label>
+                <input asp-for="Input.SecondaryPackaging.NoOfVirginCraft"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Flute Combination</label>
+                <input asp-for="Input.SecondaryPackaging.FluteCombination"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Box GSM</label>
+                <input asp-for="Input.SecondaryPackaging.BoxGSM"
+                       type="text"
+                       inputmode="decimal"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Bursting Strength</label>
+                <input asp-for="Input.SecondaryPackaging.BurstingStrength"
+                       type="text"
+                       inputmode="decimal"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Moisture</label>
+                <input asp-for="Input.SecondaryPackaging.Moisture"
+                       type="text"
+                       inputmode="decimal"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Printing As per Norm</label>
+
+                <select asp-for="Input.SecondaryPackaging.PrintingAsPerNorm"
+                        class="form-select">
+
+                    <option value="">-- Select --</option>
+                    <option value="DOMESTIC">Domestic</option>
+                    <option value="EXPORT">Export</option>
+
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">EPR Compliance</label>
+
+                <select asp-for="Input.SecondaryPackaging.EprCompliance"
+                        class="form-select">
+
+                    <option value="">-- Select --</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+
+                </select>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
