@@ -32,6 +32,11 @@ namespace SparePackaging.WebAPI.Controllers
             _logger = logger;
         }
 
+
+        // ==========================================
+        // UPLOAD TEMPORARY IMAGE
+        // ==========================================
+
         [HttpPost("UploadTemporary")]
         [Consumes("multipart/form-data")]
         [RequestSizeLimit(6 * 1024 * 1024)]
@@ -63,6 +68,7 @@ namespace SparePackaging.WebAPI.Controllers
                             "Invalid vendor information."));
                 }
 
+
                 // 2. Validate file
 
                 var file = request.File;
@@ -75,6 +81,7 @@ namespace SparePackaging.WebAPI.Controllers
                             "Please select an image."));
                 }
 
+
                 // 3. Validate packaging section
 
                 if (!IsValidSection(request.SectionKey))
@@ -85,7 +92,22 @@ namespace SparePackaging.WebAPI.Controllers
                             "Invalid packaging section."));
                 }
 
-                // 4. Verify vendor item ownership
+
+                // 4. Validate image type and image sequence
+
+                if (!IsValidImageSlot(
+                        request.SectionKey,
+                        request.ImageType,
+                        request.ImageSequence))
+                {
+                    return BadRequest(
+                        ApiResponseBuilder.GenerateBadRequest(
+                            "Upload failed",
+                            "Invalid image type or image sequence."));
+                }
+
+
+                // 5. Verify vendor item ownership
 
                 var vendorItems = await _dataService
                     .VendorItemService
@@ -101,7 +123,8 @@ namespace SparePackaging.WebAPI.Controllers
                             "Invalid vendor item."));
                 }
 
-                // 5. Upload temporary image
+
+                // 6. Upload temporary image
 
                 using var stream = file.OpenReadStream();
 
@@ -114,9 +137,11 @@ namespace SparePackaging.WebAPI.Controllers
                         request.VendorItemId,
                         request.SectionKey,
                         request.ImageType,
+                        request.ImageSequence,
                         cancellationToken);
 
-                // 6. Return success response
+
+                // 7. Return success response
 
                 return Ok(
                     ApiResponseBuilder.GenerateOK(
@@ -135,7 +160,9 @@ namespace SparePackaging.WebAPI.Controllers
             catch (Exception ex)
                 when (ex is not OperationCanceledException)
             {
-                _logger.LogError(ex, "Image upload failed.");
+                _logger.LogError(
+                    ex,
+                    "Image upload failed.");
 
                 return StatusCode(
                     500,
@@ -148,8 +175,14 @@ namespace SparePackaging.WebAPI.Controllers
         }
 
 
+        // ==========================================
+        // PREVIEW TEMPORARY IMAGE
+        // ==========================================
+
         [HttpGet("Preview/{uploadToken}")]
-        public async Task<IActionResult> Preview(string uploadToken,CancellationToken cancellationToken)
+        public async Task<IActionResult> Preview(
+            string uploadToken,
+            CancellationToken cancellationToken)
         {
             try
             {
@@ -173,6 +206,7 @@ namespace SparePackaging.WebAPI.Controllers
                             "Invalid vendor information."));
                 }
 
+
                 // 2. Retrieve image
 
                 var result = await _imageStorageService
@@ -190,11 +224,14 @@ namespace SparePackaging.WebAPI.Controllers
                             "Image is unavailable or expired."));
                 }
 
+
                 // 3. Prevent caching of temporary image
 
                 Response.Headers["Cache-Control"] = "no-store";
 
-                Response.Headers["X-Content-Type-Options"] = "nosniff";
+                Response.Headers["X-Content-Type-Options"] =
+                    "nosniff";
+
 
                 // 4. Return image content
 
@@ -205,7 +242,9 @@ namespace SparePackaging.WebAPI.Controllers
             catch (Exception ex)
                 when (ex is not OperationCanceledException)
             {
-                _logger.LogError(ex, "Image preview failed.");
+                _logger.LogError(
+                    ex,
+                    "Image preview failed.");
 
                 return StatusCode(
                     500,
@@ -216,13 +255,21 @@ namespace SparePackaging.WebAPI.Controllers
                         "An unexpected error occurred."));
             }
         }
+
+
+        // ==========================================
+        // REMOVE TEMPORARY IMAGE
+        // ==========================================
+
         [HttpDelete("RemoveTemporary/{uploadToken}")]
         public async Task<IActionResult> RemoveTemporary(
-    string uploadToken,
-    CancellationToken cancellationToken)
+            string uploadToken,
+            CancellationToken cancellationToken)
         {
             try
             {
+                // 1. Get vendor identity
+
                 var vendorClaim =
                     User.FindFirst("vendorId")?.Value;
 
@@ -241,6 +288,9 @@ namespace SparePackaging.WebAPI.Controllers
                             "Invalid vendor information."));
                 }
 
+
+                // 2. Remove temporary image
+
                 var result = await _imageStorageService
                     .RemoveTemporaryAsync(
                         uploadToken,
@@ -256,6 +306,9 @@ namespace SparePackaging.WebAPI.Controllers
                             "Image is unavailable or expired."));
                 }
 
+
+                // 3. Return success response
+
                 return Ok(
                     ApiResponseBuilder.GenerateOK(
                         new { uploadToken },
@@ -266,7 +319,9 @@ namespace SparePackaging.WebAPI.Controllers
             catch (Exception ex)
                 when (ex is not OperationCanceledException)
             {
-                _logger.LogError(ex, "Image remove failed.");
+                _logger.LogError(
+                    ex,
+                    "Image remove failed.");
 
                 return StatusCode(
                     500,
@@ -277,6 +332,11 @@ namespace SparePackaging.WebAPI.Controllers
                         "An unexpected error occurred."));
             }
         }
+
+
+        // ==========================================
+        // VALIDATE PACKAGING SECTION
+        // ==========================================
 
         private bool IsValidSection(string sectionKey)
         {
@@ -298,6 +358,50 @@ namespace SparePackaging.WebAPI.Controllers
             };
 
             return sections.Contains(sectionKey);
+        }
+
+
+        // ==========================================
+        // VALIDATE IMAGE TYPE AND SEQUENCE
+        // ==========================================
+
+        private bool IsValidImageSlot(
+            string sectionKey,
+            string imageType,
+            int imageSequence)
+        {
+            // Primary and Secondary:
+            // Packaging Photo = 1
+            // Orientation Photo = 2
+            // EPR Photo = 3
+
+            if (sectionKey == "Primary" ||
+                sectionKey == "Secondary")
+            {
+                return imageType switch
+                {
+                    "Packaging" => imageSequence == 1 ||
+                                   imageSequence == 2,
+
+                    "EPR" => imageSequence == 3,
+
+                    _ => false
+                };
+            }
+
+
+            // Tertiary, Additional, Corrugated and Others:
+            // Packaging Photo = 1
+            // EPR Photo = 2
+
+            return imageType switch
+            {
+                "Packaging" => imageSequence == 1,
+
+                "EPR" => imageSequence == 2,
+
+                _ => false
+            };
         }
     }
 }

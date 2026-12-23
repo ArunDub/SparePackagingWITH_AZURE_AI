@@ -9,5 +9,6 @@
         public string ImageType { get; set; } = null!;
 
         public DateTime ExpiresAtUtc { get; set; }
+        public int ImageSequence { get; set; }
     }
 }

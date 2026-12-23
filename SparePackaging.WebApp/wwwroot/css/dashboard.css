@@ -602,3 +602,8 @@ body {
     font-weight: 600;
     margin-bottom: 7px;
 }
+/* EPR Image Visibility */
+
+.epr-upload-container[hidden] {
+    display: none !important;
+}

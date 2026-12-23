@@ -203,7 +203,7 @@ namespace SparePackaging.WebApp.Pages.Packaging
             return await ReloadEntryAsync();
         }
 
-        public async Task<IActionResult> OnPostUploadImageAsync(IFormFile file,int vendorItemId,string sectionKey,string imageType)
+        public async Task<IActionResult> OnPostUploadImageAsync(IFormFile file,int vendorItemId,string sectionKey,string imageType,int imageSequence)
         {
             if (file == null || file.Length == 0)
             {
@@ -211,6 +211,19 @@ namespace SparePackaging.WebApp.Pages.Packaging
                 {
                     success = false,
                     message = "Please select an image."
+                })
+                {
+                    StatusCode = 400
+                };
+            }
+
+            // Validate image sequence
+            if (imageSequence < 1 || imageSequence > 3)
+            {
+                return new JsonResult(new
+                {
+                    success = false,
+                    message = "Invalid image sequence."
                 })
                 {
                     StatusCode = 400
@@ -227,7 +240,8 @@ namespace SparePackaging.WebApp.Pages.Packaging
                         file.FileName,
                         vendorItemId,
                         sectionKey,
-                        imageType);
+                        imageType,
+                        imageSequence);
 
                 return new JsonResult(new
                 {
@@ -240,10 +254,12 @@ namespace SparePackaging.WebApp.Pages.Packaging
                 return new JsonResult(new
                 {
                     success = false,
+
                     message = ex.StatusCode ==
                         System.Net.HttpStatusCode.BadRequest
                         ? ex.Message
                         : "Image upload failed."
+
                 })
                 {
                     StatusCode = ex.StatusCode.HasValue
@@ -252,12 +268,41 @@ namespace SparePackaging.WebApp.Pages.Packaging
                 };
             }
         }
-        public async Task<IActionResult> OnGetPreviewImageAsync(string uploadToken)
+        public async Task<IActionResult> OnGetPreviewImageAsync(
+    string? uploadToken,
+    int? documentId,
+    int? existingImageId)
         {
             try
             {
-                var result = await _packagingImageService
-                    .GetTemporaryAsync(uploadToken);
+                bool hasSavedImage =
+                    documentId.HasValue || existingImageId.HasValue;
+
+                bool hasTemporaryImage =
+                    !string.IsNullOrWhiteSpace(uploadToken);
+
+                if (hasSavedImage == hasTemporaryImage)
+                {
+                    return BadRequest();
+                }
+
+                if (hasSavedImage &&
+                    (documentId.GetValueOrDefault() <= 0 ||
+                     existingImageId.GetValueOrDefault() <= 0))
+                {
+                    return BadRequest();
+                }
+
+                var result = hasSavedImage
+
+                    // Saved Draft Image
+                    ? await _packagingImageService.GetSavedAsync(
+                        documentId.GetValueOrDefault(),
+                        existingImageId.GetValueOrDefault())
+
+                    // Temporary Image
+                    : await _packagingImageService.GetTemporaryAsync(
+                        uploadToken!);
 
                 if (result == null)
                 {
@@ -266,7 +311,8 @@ namespace SparePackaging.WebApp.Pages.Packaging
 
                 Response.Headers["Cache-Control"] = "no-store";
 
-                Response.Headers["X-Content-Type-Options"] = "nosniff";
+                Response.Headers["X-Content-Type-Options"] =
+                    "nosniff";
 
                 return File(
                     result.Content,
@@ -369,6 +415,267 @@ namespace SparePackaging.WebApp.Pages.Packaging
             Input.OthersPackaging ??=new OthersPackagingDto();
 
             return Page();
+        }
+        public async Task<IActionResult> OnPostFinalSubmitAsync()
+        {
+            // 1. Verify vendor item ownership
+
+            var items = await _vendorItemService.GetMyItemsAsync();
+
+            var item = items.FirstOrDefault(
+                x => x.Id == Input.VendorItemId);
+
+            if (item == null)
+            {
+                return NotFound();
+            }
+
+            ItemCode = item.ItemCode;
+
+
+            // 2. Remove unselected optional packaging
+
+            if (!Input.IsTertiary)
+            {
+                Input.TertiaryPackaging = null;
+
+                RemoveOptionalModelState(
+                    "Input.TertiaryPackaging");
+            }
+
+            if (!IsCorrugatedSelected)
+            {
+                Input.Additional11Packaging = null;
+
+                RemoveOptionalModelState(
+                    "Input.Additional11Packaging");
+            }
+
+            if (!Input.IsOtherSelected)
+            {
+                Input.OthersPackaging = null;
+
+                RemoveOptionalModelState(
+                    "Input.OthersPackaging");
+            }
+
+
+            // Ignore validation errors of unselected Additional types
+
+            for (int i = 0;
+                 i < Input.AdditionalPackagings.Count;
+                 i++)
+            {
+                if (!Input.AdditionalPackagings[i].IsSelected)
+                {
+                    RemoveOptionalModelState(
+                        $"Input.AdditionalPackagings[{i}]");
+                }
+            }
+
+
+            // 3. Validate model
+
+            if (!ModelState.IsValid)
+            {
+                return await ReloadEntryAsync();
+            }
+
+
+            try
+            {
+                // 4. Call Final Submit API
+
+                int packagingId = await _packagingService
+                    .FinalSubmitAsync(Input);
+
+
+                // 5. Success message
+
+                TempData["SuccessMessage"] =
+                    "Packaging document submitted successfully.";
+
+
+                // 6. Redirect after submission
+
+                return RedirectToPage("/Packaging/Drafts");
+            }
+            catch (HttpRequestException ex)
+            {
+                var message =
+                    ex.StatusCode ==
+                        System.Net.HttpStatusCode.BadRequest
+                    ? ex.Message
+                    : "Unable to submit packaging document. Please try again.";
+
+                ModelState.AddModelError(
+                    string.Empty,
+                    message);
+            }
+            catch (InvalidOperationException)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Invalid response received from the server.");
+            }
+
+            return await ReloadEntryAsync();
+        }
+        private void RemoveOptionalModelState(string prefix)
+        {
+            var keys = ModelState.Keys
+                .Where(key =>
+                    key.Equals(
+                        prefix,
+                        StringComparison.OrdinalIgnoreCase)
+                    ||
+                    key.StartsWith(
+                        prefix + ".",
+                        StringComparison.OrdinalIgnoreCase)
+                    ||
+                    key.StartsWith(
+                        prefix + "[",
+                        StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            foreach (var key in keys)
+            {
+                ModelState.Remove(key);
+            }
+        }
+
+        public string GetTemporaryImagePreviewJson()
+        {
+            var previews = new List<object>();
+
+            // Common method to prepare temporary image previews
+
+            void AddPreviews(
+                string sectionKey,
+                IEnumerable<PackagingImageDto>? images,
+                string? eprCompliance)
+            {
+                if (images == null) return;
+
+                bool isEprYes = string.Equals(
+                    eprCompliance,
+                    "Yes",
+                    StringComparison.OrdinalIgnoreCase);
+
+                foreach (var image in images)
+                {
+                    // Only temporary uploaded images
+
+                    if (!Guid.TryParseExact(
+                            image.UploadToken,
+                            "N",
+                            out var uploadToken))
+                    {
+                        continue;
+                    }
+
+                    // Skip EPR images when EPR is not Yes
+
+                    if (image.ImageType == "EPR" && !isEprYes)
+                    {
+                        continue;
+                    }
+
+                    previews.Add(new
+                    {
+                        sectionKey = sectionKey,
+
+                        uploadToken = uploadToken.ToString("N"),
+
+                        imageType = image.ImageType,
+
+                        imageSequence = image.ImageSequence,
+
+                        fileName = "Previously uploaded photo"
+                    });
+                }
+            }
+
+
+            // ==========================================
+            // PRIMARY PACKAGING
+            // ==========================================
+
+            AddPreviews(
+                "Primary",
+                Input.PrimaryPackaging?.Images,
+                Input.PrimaryPackaging?.EprCompliance);
+
+
+            // ==========================================
+            // SECONDARY PACKAGING
+            // ==========================================
+
+            AddPreviews(
+                "Secondary",
+                Input.SecondaryPackaging?.Images,
+                Input.SecondaryPackaging?.EprCompliance);
+
+
+            // ==========================================
+            // TERTIARY PACKAGING
+            // ==========================================
+
+            if (Input.IsTertiary)
+            {
+                AddPreviews(
+                    "Tertiary",
+                    Input.TertiaryPackaging?.Images,
+                    Input.TertiaryPackaging?.EprCompliance);
+            }
+
+
+            // ==========================================
+            // NORMAL ADDITIONAL PACKAGING
+            // ==========================================
+
+            if (Input.AdditionalPackagings != null)
+            {
+                foreach (var item in Input.AdditionalPackagings
+                             .Where(x => x.IsSelected))
+                {
+                    AddPreviews(
+                        $"Additional:{item.ValueId}",
+                        item.Images,
+                        item.EprCompliance);
+                }
+            }
+
+
+            // ==========================================
+            // CORRUGATED PACKAGING
+            // ==========================================
+
+            if (IsCorrugatedSelected)
+            {
+                AddPreviews(
+                    "Corrugated",
+                    Input.Additional11Packaging?.Images,
+                    Input.Additional11Packaging?.EprCompliance);
+            }
+
+
+            // ==========================================
+            // OTHERS PACKAGING
+            // ==========================================
+
+            if (Input.IsOtherSelected)
+            {
+                AddPreviews(
+                    "Others",
+                    Input.OthersPackaging?.Images,
+                    Input.OthersPackaging?.EprCompliance);
+            }
+
+
+            // Return image preview information as JSON
+
+            return System.Text.Json.JsonSerializer.Serialize(previews);
         }
     }
 }

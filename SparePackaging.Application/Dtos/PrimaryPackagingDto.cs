@@ -11,7 +11,8 @@
         public string  Grade { get; set; }
         public string  Ply { get; set; }
         public string  PackingMethod { get; set; }
-        public List<PackagingImageDto> Images { get; set; }
-    = new List<PackagingImageDto>();
+        public List<PackagingImageDto> Images { get; set; } = new List<PackagingImageDto>();
+
+        public string? EprCompliance { get; set; }
     }
 }

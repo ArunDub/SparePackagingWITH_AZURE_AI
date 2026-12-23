@@ -1,4 +1,5 @@
 ﻿@page
+@using System.Collections.Generic
 @model SparePackaging.WebApp.Pages.Packaging.EntryModel
 
 @{
@@ -7,6 +8,36 @@
         : "New Packaging Entry";
 
     Layout = "_DashboardLayout";
+
+    var savedImageGroups = new Dictionary<string, object?>
+    {
+        ["Input.PrimaryPackaging.Images"] =
+            Model.Input.PrimaryPackaging?.Images,
+
+        ["Input.SecondaryPackaging.Images"] =
+            Model.Input.SecondaryPackaging?.Images,
+
+        ["Input.TertiaryPackaging.Images"] =
+            Model.Input.TertiaryPackaging?.Images,
+
+        ["Input.Additional11Packaging.Images"] =
+            Model.Input.Additional11Packaging?.Images,
+
+        ["Input.OthersPackaging.Images"] =
+            Model.Input.OthersPackaging?.Images
+    };
+
+    if (Model.Input.AdditionalPackagings != null)
+    {
+        for (int i = 0;
+             i < Model.Input.AdditionalPackagings.Count;
+             i++)
+        {
+            savedImageGroups[
+                $"Input.AdditionalPackagings[{i}].Images"
+            ] = Model.Input.AdditionalPackagings[i].Images;
+        }
+    }
 }
 
 <div class="container-fluid">
@@ -14,7 +45,9 @@
     <div class="mb-4">
 
         <h3>
-            @(Model.IsEditMode ? "Edit Draft" : "New Packaging Entry")
+            @(Model.IsEditMode
+                ? "Edit Draft"
+                : "New Packaging Entry")
         </h3>
 
         <p class="text-muted">
@@ -80,20 +113,21 @@
 
         <!-- Action Buttons -->
 
-        <div class="d-flex justify-content-end gap-3 mt-4 mb-4">
-
-            <a asp-page="/MyItems/Index"
-               class="btn btn-outline-secondary px-4">
-
-                Back
-
-            </a>
+        <div class="d-flex justify-content-end gap-2 mt-4">
 
             <button type="submit"
-                    class="btn btn-primary px-4"
-                    formnovalidate>
+                    asp-page-handler="SaveDraft"
+                    class="btn btn-warning">
 
                 Save Draft
+
+            </button>
+
+            <button type="submit"
+                    asp-page-handler="FinalSubmit"
+                    class="btn btn-success">
+
+                Final Submit
 
             </button>
 
@@ -102,6 +136,37 @@
     </form>
 
 </div>
+
+
+<!-- Temporary Images -->
+
+<script id="temporary-image-preview-data"
+        type="application/json">
+
+    @Html.Raw(Model.GetTemporaryImagePreviewJson())
+
+</script>
+
+
+<!-- Saved Draft Images -->
+
+<script id="saved-image-preview-data"
+        type="application/json">
+
+    @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+        new
+        {
+            documentId = Model.Input.Id,
+            groups = savedImageGroups
+        },
+        new System.Text.Json.JsonSerializerOptions
+        {
+            PropertyNamingPolicy =
+                System.Text.Json.JsonNamingPolicy.CamelCase
+        }))
+
+</script>
+
 
 @section Scripts
 {

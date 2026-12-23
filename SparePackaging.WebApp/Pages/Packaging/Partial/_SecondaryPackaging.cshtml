@@ -1,4 +1,5 @@
 ﻿@model SparePackaging.WebApp.Pages.Packaging.EntryModel
+
 <div class="card mb-4">
 
     <div class="packaging-section-header">
@@ -92,6 +93,7 @@
             </div>
 
             <div class="col-md-4">
+
                 <label class="form-label">Printing As per Norm</label>
 
                 <select asp-for="Input.SecondaryPackaging.PrintingAsPerNorm"
@@ -102,19 +104,103 @@
                     <option value="EXPORT">Export</option>
 
                 </select>
+
             </div>
 
             <div class="col-md-4">
+
                 <label class="form-label">EPR Compliance</label>
 
                 <select asp-for="Input.SecondaryPackaging.EprCompliance"
-                        class="form-select">
+                        class="form-select"
+                        data-epr-section="Secondary">
 
                     <option value="">-- Select --</option>
                     <option value="Yes">Yes</option>
                     <option value="No">No</option>
 
                 </select>
+
+            </div>
+
+        </div>
+
+
+        @* ==========================================
+           SECONDARY PACKAGING IMAGE CONFIGURATION
+           ========================================== *@
+
+        @{
+            var partPhoto =
+                new SparePackaging.WebApp.Models.ImageUploadVm
+                {
+                    SectionKey = "Secondary",
+                    ImageType = "Packaging",
+                    ImageSequence = 1,
+                    FieldPrefix = "Input.SecondaryPackaging.Images",
+                    Title = "Part Photo",
+                    MaxFiles = 1
+                };
+
+            var orientationPhoto =
+                new SparePackaging.WebApp.Models.ImageUploadVm
+                {
+                    SectionKey = "Secondary",
+                    ImageType = "Packaging",
+                    ImageSequence = 2,
+                    FieldPrefix = "Input.SecondaryPackaging.Images",
+                    Title = "Orientation Photo",
+                    MaxFiles = 1
+                };
+
+            var eprPhoto =
+                new SparePackaging.WebApp.Models.ImageUploadVm
+                {
+                    SectionKey = "Secondary",
+                    ImageType = "EPR",
+                    ImageSequence = 3,
+                    FieldPrefix = "Input.SecondaryPackaging.Images",
+                    Title = "EPR Compliance Photo",
+                    MaxFiles = 1
+                };
+        }
+
+
+        @* ==========================================
+           SECONDARY PACKAGING IMAGES
+           ========================================== *@
+
+        <div class="row">
+
+            @* Part Photo *@
+
+            <div class="col-md-6">
+
+                <partial name="/Pages/Packaging/Partial/_ImageUpload.cshtml"
+                         model="partPhoto" />
+
+            </div>
+
+
+            @* Orientation Photo *@
+
+            <div class="col-md-6">
+
+                <partial name="/Pages/Packaging/Partial/_ImageUpload.cshtml"
+                         model="orientationPhoto" />
+
+            </div>
+
+
+            @* EPR Compliance Photo *@
+
+            <div class="col-md-6 epr-upload-container"
+                 data-section="Secondary"
+                 hidden>
+
+                <partial name="/Pages/Packaging/Partial/_ImageUpload.cshtml"
+                         model="eprPhoto" />
+
             </div>
 
         </div>

@@ -3,6 +3,7 @@
 <div class="image-uploader border rounded-3 p-3 mt-4"
      data-section="@Model.SectionKey"
      data-image-type="@Model.ImageType"
+     data-image-sequence="@Model.ImageSequence"
      data-field-prefix="@Model.FieldPrefix"
      data-max-files="@Model.MaxFiles"
      data-upload-url="@Url.Page("/Packaging/Entry", "UploadImage")"
@@ -13,13 +14,22 @@
         @Model.Title
     </h6>
 
-    <input type="file"
-           class="form-control image-file"
-           accept="image/jpeg,image/png"
-           multiple />
+    @if (Model.MaxFiles == 1)
+    {
+        <input type="file"
+               class="form-control image-file"
+               accept="image/jpeg,image/png" />
+    }
+    else
+    {
+        <input type="file"
+               class="form-control image-file"
+               accept="image/jpeg,image/png"
+               multiple />
+    }
 
     <small class="text-muted">
-        JPG, JPEG or PNG. Maximum @Model.MaxFiles images.
+        JPG, JPEG or PNG. Maximum @Model.MaxFiles image(s).
     </small>
 
     <div class="image-message text-danger mt-2"></div>

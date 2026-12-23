@@ -9,12 +9,18 @@ namespace SparePackaging.WebApp.Services.Interfaces
             string fileName,
             int vendorItemId,
             string sectionKey,
-            string imageType);
+            string imageType,
+            int imageSequence);
 
         Task<TemporaryImageContentVm?> GetTemporaryAsync(
             string uploadToken);
 
         Task<bool> RemoveTemporaryAsync(
             string uploadToken);
+
+        // Preview Saved Draft Image
+        Task<TemporaryImageContentVm?> GetSavedAsync(
+            int documentId,
+            int imageId);
     }
 }

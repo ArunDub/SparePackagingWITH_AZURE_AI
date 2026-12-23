@@ -3,7 +3,6 @@ using SparePackaging.Application.ViewModels;
 
 namespace SparePackaging.WebApp.Services.Interfaces
 {
-
     public interface IPackagingService
     {
         Task<IEnumerable<PackagingDraftVm>> GetDraftsAsync();
@@ -11,6 +10,7 @@ namespace SparePackaging.WebApp.Services.Interfaces
         Task<PackagingEntryVm?> GetByIdAsync(int id);
 
         Task<int> SaveDraftAsync(PackagingEntryDto dto);
+
+        Task<int> FinalSubmitAsync(PackagingEntryDto dto);
     }
 }
-

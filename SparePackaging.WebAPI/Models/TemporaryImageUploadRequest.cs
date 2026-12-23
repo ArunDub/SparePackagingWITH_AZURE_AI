@@ -11,5 +11,6 @@ namespace SparePackaging.WebAPI.Models
         public string SectionKey { get; set; } = null!;
 
         public string ImageType { get; set; } = "Packaging";
+        public int ImageSequence { get; set; }
     }
 }

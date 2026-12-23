@@ -1,28 +1,45 @@
 ﻿@model SparePackaging.WebApp.Models.ImageUploadVm
 
-<!-- Normal Packaging Images -->
-
-<partial name="/Pages/Packaging/Partial/_ImageUpload.cshtml"
-         model="Model" />
-
-
-<!-- EPR Images -->
 @{
-    var eprUpload = new SparePackaging.WebApp.Models.ImageUploadVm
-    {
-        SectionKey = Model.SectionKey,
-        ImageType = "EPR",
-        FieldPrefix = Model.FieldPrefix,
-        Title = "EPR Compliance Images",
-        MaxFiles = Model.MaxFiles
-    };
+    var packagingPhoto =
+        new SparePackaging.WebApp.Models.ImageUploadVm
+        {
+            SectionKey = Model.SectionKey,
+            ImageType = "Packaging",
+            ImageSequence = 1,
+            FieldPrefix = Model.FieldPrefix,
+            Title = Model.Title,
+            MaxFiles = 1
+        };
+
+    var eprPhoto =
+        new SparePackaging.WebApp.Models.ImageUploadVm
+        {
+            SectionKey = Model.SectionKey,
+            ImageType = "EPR",
+            ImageSequence = 2,
+            FieldPrefix = Model.FieldPrefix,
+            Title = "EPR Compliance Photo",
+            MaxFiles = 1
+        };
 }
 
-<div class="epr-upload-container"
-     data-section="@Model.SectionKey"
-     hidden>
+<div class="row">
 
-    <partial name="/Pages/Packaging/Partial/_ImageUpload.cshtml"
-             model="eprUpload" />
+    <div class="col-md-6">
+
+        <partial name="/Pages/Packaging/Partial/_ImageUpload.cshtml"
+                 model="packagingPhoto" />
+
+    </div>
+
+    <div class="col-md-6 epr-upload-container"
+         data-section="@Model.SectionKey"
+         hidden>
+
+        <partial name="/Pages/Packaging/Partial/_ImageUpload.cshtml"
+                 model="eprPhoto" />
+
+    </div>
 
 </div>

@@ -11,5 +11,6 @@
         public string Title { get; set; } = "Packaging Images";
 
         public int MaxFiles { get; set; } = 12;
+        public int? ImageSequence { get; set; }
     }
 }

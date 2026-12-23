@@ -72,20 +72,104 @@
                        class="form-control" />
             </div>
 
+            <div class="col-md-4">
+
+                <label class="form-label">EPR Compliance</label>
+
+                <select asp-for="Input.PrimaryPackaging.EprCompliance"
+                        class="form-select"
+                        data-epr-section="Primary">
+
+                    <option value="">-- Select --</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+
+                </select>
+
+            </div>
+
         </div>
+
+
+        @* ==========================================
+           PRIMARY PACKAGING IMAGE CONFIGURATION
+           ========================================== *@
+
         @{
-            var primaryImageUpload =
+            var secondaryPhoto =
                 new SparePackaging.WebApp.Models.ImageUploadVm
                 {
                     SectionKey = "Primary",
                     ImageType = "Packaging",
+                    ImageSequence = 1,
                     FieldPrefix = "Input.PrimaryPackaging.Images",
-                    Title = "Primary Packaging Images"
+                    Title = "Secondary Photo",
+                    MaxFiles = 1
+                };
+
+            var orientationPhoto =
+                new SparePackaging.WebApp.Models.ImageUploadVm
+                {
+                    SectionKey = "Primary",
+                    ImageType = "Packaging",
+                    ImageSequence = 2,
+                    FieldPrefix = "Input.PrimaryPackaging.Images",
+                    Title = "Orientation Photo",
+                    MaxFiles = 1
+                };
+
+            var eprPhoto =
+                new SparePackaging.WebApp.Models.ImageUploadVm
+                {
+                    SectionKey = "Primary",
+                    ImageType = "EPR",
+                    ImageSequence = 3,
+                    FieldPrefix = "Input.PrimaryPackaging.Images",
+                    Title = "EPR Compliance Photo",
+                    MaxFiles = 1
                 };
         }
 
-        <partial name="/Pages/Packaging/Partial/_ImageUpload.cshtml"
-                 model="primaryImageUpload" />
+
+        @* ==========================================
+           PRIMARY PACKAGING IMAGES
+           ========================================== *@
+
+        <div class="row">
+
+            @* Secondary Photo *@
+
+            <div class="col-md-6">
+
+                <partial name="/Pages/Packaging/Partial/_ImageUpload.cshtml"
+                         model="secondaryPhoto" />
+
+            </div>
+
+
+            @* Orientation Photo *@
+
+            <div class="col-md-6">
+
+                <partial name="/Pages/Packaging/Partial/_ImageUpload.cshtml"
+                         model="orientationPhoto" />
+
+            </div>
+
+
+            @* EPR Compliance Photo *@
+
+            <div class="col-md-6 epr-upload-container"
+                 data-section="Primary"
+                 hidden>
+
+                <partial name="/Pages/Packaging/Partial/_ImageUpload.cshtml"
+                         model="eprPhoto" />
+
+            </div>
+
+        </div>
+
     </div>
 
 </div>

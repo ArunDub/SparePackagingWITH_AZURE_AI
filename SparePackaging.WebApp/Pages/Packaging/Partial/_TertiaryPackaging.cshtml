@@ -93,6 +93,7 @@
             </div>
 
             <div class="col-md-4">
+
                 <label class="form-label">Printing As per Norm</label>
 
                 <select asp-for="Input.TertiaryPackaging.PrintingAsPerNorm"
@@ -103,22 +104,43 @@
                     <option value="EXPORT">Export</option>
 
                 </select>
+
             </div>
 
             <div class="col-md-4">
+
                 <label class="form-label">EPR Compliance</label>
 
                 <select asp-for="Input.TertiaryPackaging.EprCompliance"
-                        class="form-select">
+                        class="form-select"
+                        data-epr-section="Tertiary">
 
                     <option value="">-- Select --</option>
                     <option value="Yes">Yes</option>
                     <option value="No">No</option>
 
                 </select>
+
             </div>
 
         </div>
+
+
+        @* Tertiary Packaging Images *@
+
+        @{
+            var tertiaryImages =
+                new SparePackaging.WebApp.Models.ImageUploadVm
+                {
+                    SectionKey = "Tertiary",
+                    FieldPrefix = "Input.TertiaryPackaging.Images",
+                    Title = "Tertiary Packaging Photo",
+                    MaxFiles = 1
+                };
+        }
+
+        <partial name="/Pages/Packaging/Partial/_PackagingImages.cshtml"
+                 model="tertiaryImages" />
 
     </div>
 

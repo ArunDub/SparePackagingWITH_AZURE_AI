@@ -25,6 +25,7 @@ namespace SparePackaging.Infrastructure.AppdbContext
         public DbSet<Additional11Packaging> Additional11Packagings { get; set; }
         public DbSet<PackagingImage> PackagingImages { get; set; }
         public DbSet<CountryMaster> CountryMasters { get; set; }
+        public DbSet<DocumentSequence> DocumentSequences { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -324,6 +325,19 @@ namespace SparePackaging.Infrastructure.AppdbContext
                     .WithMany(x => x.Images)
                     .HasForeignKey(x => x.Additional11PackagingId)
                     .OnDelete(DeleteBehavior.NoAction);
+            });
+
+            modelBuilder.Entity<DocumentSequence>(entity =>
+            {
+                entity.ToTable("DocumentSequence", "Packaging");
+
+                entity.HasKey(e => e.VendorItemId);
+
+                entity.Property(e => e.VendorItemId)
+                      .ValueGeneratedNever();
+
+                entity.Property(e => e.LastSequence)
+                      .IsRequired();
             });
             ///////////////////////////////////////////////////
         }

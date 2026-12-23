@@ -1,4 +1,5 @@
 ﻿@model SparePackaging.WebApp.Pages.Packaging.EntryModel
+@using SparePackaging.WebApp.Models
 
 <div class="card border mb-3 additional-section"
      data-type="12"
@@ -26,7 +27,6 @@
 
             <div class="col-md-4">
                 <label class="form-label">Length</label>
-
                 <input asp-for="Input.OthersPackaging.LengthValue"
                        type="text"
                        class="form-control" />
@@ -34,7 +34,6 @@
 
             <div class="col-md-4">
                 <label class="form-label">Width</label>
-
                 <input asp-for="Input.OthersPackaging.WidthValue"
                        type="text"
                        class="form-control" />
@@ -42,7 +41,6 @@
 
             <div class="col-md-4">
                 <label class="form-label">Height</label>
-
                 <input asp-for="Input.OthersPackaging.HeightValue"
                        type="text"
                        class="form-control" />
@@ -50,42 +48,39 @@
 
             <div class="col-md-4">
                 <label class="form-label">Weight</label>
-
                 <input asp-for="Input.OthersPackaging.WeightValue"
                        type="text"
                        class="form-control" />
             </div>
+
             <div class="col-md-4">
                 <label class="form-label">No. of Ply</label>
-
                 <input asp-for="Input.OthersPackaging.NoOfPly"
                        type="text"
                        inputmode="numeric"
                        class="form-control" />
             </div>
+
             <div class="col-md-4">
                 <label class="form-label">No. of Semi Craft</label>
-
                 <input asp-for="Input.OthersPackaging.NoOfSemiCraft"
                        class="form-control" />
             </div>
 
             <div class="col-md-4">
                 <label class="form-label">No. of Virgin Craft</label>
-
                 <input asp-for="Input.OthersPackaging.NoOfVirginCraft"
                        class="form-control" />
             </div>
+
             <div class="col-md-4">
                 <label class="form-label">Flute Combination</label>
-
                 <input asp-for="Input.OthersPackaging.FluteCombination"
                        class="form-control" />
             </div>
 
             <div class="col-md-4">
                 <label class="form-label">Box GSM</label>
-
                 <input asp-for="Input.OthersPackaging.BoxGSM"
                        type="text"
                        class="form-control" />
@@ -93,7 +88,6 @@
 
             <div class="col-md-4">
                 <label class="form-label">Bursting Strength</label>
-
                 <input asp-for="Input.OthersPackaging.BurstingStrength"
                        type="text"
                        class="form-control" />
@@ -101,25 +95,51 @@
 
             <div class="col-md-4">
                 <label class="form-label">Moisture</label>
-
                 <input asp-for="Input.OthersPackaging.Moisture"
                        type="text"
                        class="form-control" />
             </div>
 
             <div class="col-md-4">
+
                 <label class="form-label">EPR Compliance</label>
 
                 <select asp-for="Input.OthersPackaging.EprCompliance"
-                        class="form-select">
+                        class="form-select"
+                        data-epr-section="Others">
 
                     <option value="">-- Select --</option>
                     <option value="Yes">Yes</option>
                     <option value="No">No</option>
 
                 </select>
+
             </div>
 
         </div>
+
+
+        @* ==========================================
+           OTHERS PACKAGING IMAGE CONFIGURATION
+           ========================================== *@
+
+        @{
+            var othersImages = new ImageUploadVm
+            {
+                SectionKey = "Others",
+                ImageType = "Packaging",
+                FieldPrefix = "Input.OthersPackaging.Images",
+                Title = "Others Packaging Photo",
+                MaxFiles = 1
+            };
+        }
+
+
+        @* Others Packaging Photo and EPR Photo *@
+
+        <partial name="/Pages/Packaging/Partial/_PackagingImages.cshtml"
+                 model="othersImages" />
+
     </div>
+
 </div>

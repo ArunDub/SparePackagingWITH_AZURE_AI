@@ -13,17 +13,25 @@ namespace SparePackaging.WebApp.Services.Implementation
 
         private readonly string _endpoint = "api/Image";
 
-        public PackagingImageService(IHttpClientFactory httpClientFactory)
+        public PackagingImageService(
+            IHttpClientFactory httpClientFactory)
         {
-            _client = httpClientFactory.CreateClient("SparePackagingSecureApi");
+            _client = httpClientFactory
+                .CreateClient("SparePackagingSecureApi");
         }
+
+
+        // ==========================================
+        // UPLOAD TEMPORARY IMAGE
+        // ==========================================
 
         public async Task<TemporaryImageVm> UploadTemporaryAsync(
             Stream fileStream,
             string fileName,
             int vendorItemId,
             string sectionKey,
-            string imageType)
+            string imageType,
+            int imageSequence)
         {
             using var formData = new MultipartFormDataContent();
 
@@ -44,6 +52,10 @@ namespace SparePackaging.WebApp.Services.Implementation
                 new StringContent(imageType),
                 "ImageType");
 
+            formData.Add(
+                new StringContent(imageSequence.ToString()),
+                "ImageSequence");
+
             using var response = await _client.PostAsync(
                 $"{_endpoint}/UploadTemporary",
                 formData);
@@ -61,7 +73,9 @@ namespace SparePackaging.WebApp.Services.Implementation
 
                         message = error?.Description ?? message;
                     }
-                    catch (JsonException) { }
+                    catch (JsonException)
+                    {
+                    }
                 }
 
                 throw new HttpRequestException(
@@ -77,6 +91,11 @@ namespace SparePackaging.WebApp.Services.Implementation
                 ?? throw new InvalidOperationException(
                     "Upload response is empty.");
         }
+
+
+        // ==========================================
+        // GET TEMPORARY IMAGE
+        // ==========================================
 
         public async Task<TemporaryImageContentVm?> GetTemporaryAsync(
             string uploadToken)
@@ -102,6 +121,11 @@ namespace SparePackaging.WebApp.Services.Implementation
             };
         }
 
+
+        // ==========================================
+        // REMOVE TEMPORARY IMAGE
+        // ==========================================
+
         public async Task<bool> RemoveTemporaryAsync(
             string uploadToken)
         {
@@ -116,6 +140,36 @@ namespace SparePackaging.WebApp.Services.Implementation
             response.EnsureSuccessStatusCode();
 
             return true;
+        }
+
+
+        // ==========================================
+        // GET SAVED DRAFT IMAGE
+        // ==========================================
+
+        public async Task<TemporaryImageContentVm?> GetSavedAsync(
+            int documentId,
+            int imageId)
+        {
+            using var response = await _client.GetAsync(
+                $"api/Packaging/{documentId}/images/{imageId}");
+
+            if (response.StatusCode == HttpStatusCode.NotFound)
+            {
+                return null;
+            }
+
+            response.EnsureSuccessStatusCode();
+
+            return new TemporaryImageContentVm
+            {
+                Content = await response.Content
+                    .ReadAsByteArrayAsync(),
+
+                ContentType = response.Content.Headers
+                    .ContentType?.MediaType
+                    ?? "application/octet-stream"
+            };
         }
     }
 }

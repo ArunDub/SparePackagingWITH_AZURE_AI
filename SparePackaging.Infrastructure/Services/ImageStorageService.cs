@@ -1,7 +1,12 @@
 ﻿using Microsoft.Extensions.Options;
 using SparePackaging.Application.IServices;
 using SparePackaging.Application.ViewModels;
+using System;
+using System.IO;
+using System.Linq;
 using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace SparePackaging.Infrastructure.Services
 {
@@ -9,10 +14,15 @@ namespace SparePackaging.Infrastructure.Services
     {
         private readonly ImageStorageOptions _options;
 
-        public ImageStorageService(IOptions<ImageStorageOptions> options)
+        public ImageStorageService(
+            IOptions<ImageStorageOptions> options)
         {
             _options = options.Value;
         }
+
+        // ==========================================
+        // UPLOAD TEMPORARY IMAGE
+        // ==========================================
 
         public async Task<TemporaryImageVm> UploadTemporaryAsync(
             Stream fileStream,
@@ -22,32 +32,43 @@ namespace SparePackaging.Infrastructure.Services
             int vendorItemId,
             string sectionKey,
             string imageType,
+            int imageSequence,
             CancellationToken cancellationToken = default)
         {
-            // 1. Validate basic information
-
-            if (vendorId <= 0 || vendorItemId <= 0 || string.IsNullOrWhiteSpace(userId))
+            if (vendorId <= 0 ||
+                vendorItemId <= 0 ||
+                string.IsNullOrWhiteSpace(userId))
             {
-                throw new ArgumentException("Invalid vendor information.");
+                throw new ArgumentException(
+                    "Invalid vendor information.");
             }
 
-            if (imageType != "Packaging" && imageType != "EPR")
+            if (imageType != "Packaging" &&
+                imageType != "EPR")
             {
-                throw new ArgumentException("Invalid image type.");
+                throw new ArgumentException(
+                    "Invalid image type.");
             }
 
-            // 2. Validate file extension
-
-            fileName = Path.GetFileName(fileName.Replace('\\', '/'));
-
-            var extension = Path.GetExtension(fileName).ToLowerInvariant();
-
-            if (extension != ".jpg" && extension != ".jpeg" && extension != ".png")
+            if (imageSequence < 1 || imageSequence > 3)
             {
-                throw new ArgumentException("Only JPG, JPEG and PNG images are allowed.");
+                throw new ArgumentException(
+                    "Invalid image sequence.");
             }
 
-            // 3. Read file and check maximum size
+            fileName = Path.GetFileName(
+                fileName.Replace('\\', '/'));
+
+            var extension = Path.GetExtension(fileName)
+                .ToLowerInvariant();
+
+            if (extension != ".jpg" &&
+                extension != ".jpeg" &&
+                extension != ".png")
+            {
+                throw new ArgumentException(
+                    "Only JPG, JPEG and PNG images are allowed.");
+            }
 
             using var memoryStream = new MemoryStream();
 
@@ -55,11 +76,14 @@ namespace SparePackaging.Infrastructure.Services
 
             int bytesRead;
 
-            while ((bytesRead = await fileStream.ReadAsync(buffer.AsMemory(), cancellationToken)) > 0)
+            while ((bytesRead = await fileStream.ReadAsync(
+                buffer.AsMemory(), cancellationToken)) > 0)
             {
-                if (memoryStream.Length + bytesRead > _options.MaxFileSizeBytes)
+                if (memoryStream.Length + bytesRead >
+                    _options.MaxFileSizeBytes)
                 {
-                    throw new ArgumentException("Image size exceeds the allowed limit.");
+                    throw new ArgumentException(
+                        "Image size exceeds the allowed limit.");
                 }
 
                 memoryStream.Write(buffer, 0, bytesRead);
@@ -72,35 +96,30 @@ namespace SparePackaging.Infrastructure.Services
                 throw new ArgumentException("Image is empty.");
             }
 
-            // 4. Validate file signature
-
             if (!IsValidImage(fileBytes, extension))
             {
-                throw new ArgumentException("Invalid image content.");
+                throw new ArgumentException(
+                    "Invalid image content.");
             }
 
-            // 5. Generate unique upload token
+            ValidateStoragePath();
 
             var uploadToken = Guid.NewGuid().ToString("N");
 
-            var expiresAtUtc = DateTime.UtcNow.AddHours(_options.TempExpiryHours);
+            var expiresAtUtc = DateTime.UtcNow
+                .AddHours(_options.TempExpiryHours);
 
-            // 6. Create temporary folder
-
-            if (string.IsNullOrWhiteSpace(_options.RootPath) || !Path.IsPathFullyQualified(_options.RootPath))
-            {
-                throw new InvalidOperationException("Invalid image storage path.");
-            }
-
-            var folderPath = Path.Combine(_options.RootPath, "Temp", uploadToken);
+            var folderPath = Path.Combine(
+                _options.RootPath,
+                "Temp",
+                uploadToken);
 
             Directory.CreateDirectory(folderPath);
 
             var storedFileName = "image" + extension;
 
-            var filePath = Path.Combine(folderPath, storedFileName);
-
-            // 7. Prepare temporary image metadata
+            var filePath = Path.Combine(
+                folderPath, storedFileName);
 
             var metadata = new
             {
@@ -110,6 +129,7 @@ namespace SparePackaging.Infrastructure.Services
                 VendorItemId = vendorItemId,
                 SectionKey = sectionKey,
                 ImageType = imageType,
+                ImageSequence = imageSequence,
                 FileName = fileName,
                 StoredFileName = storedFileName,
                 ExpiresAtUtc = expiresAtUtc
@@ -117,44 +137,44 @@ namespace SparePackaging.Infrastructure.Services
 
             try
             {
-                await File.WriteAllBytesAsync(filePath, fileBytes, cancellationToken);
+                await File.WriteAllBytesAsync(
+                    filePath,
+                    fileBytes,
+                    cancellationToken);
 
-                await File.WriteAllTextAsync(Path.Combine(folderPath, "metadata.json"), JsonSerializer.Serialize(metadata), cancellationToken);
+                await File.WriteAllTextAsync(
+                    Path.Combine(folderPath, "metadata.json"),
+                    JsonSerializer.Serialize(metadata),
+                    cancellationToken);
             }
             catch
             {
-                // Remove incomplete temporary upload
-
-                try
-                {
-                    Directory.Delete(folderPath, true);
-                }
-                catch (IOException)
-                {
-                }
-                catch (UnauthorizedAccessException)
-                {
-                }
-
+                CleanupIncompleteFolder(folderPath);
                 throw;
             }
-
-            // 8. Return response
 
             return new TemporaryImageVm
             {
                 UploadToken = uploadToken,
                 FileName = fileName,
                 ImageType = imageType,
+                ImageSequence = imageSequence,
                 ExpiresAtUtc = expiresAtUtc
             };
         }
 
-        private bool IsValidImage(byte[] bytes, string extension)
+
+        private bool IsValidImage(
+            byte[] bytes,
+            string extension)
         {
-            if (extension == ".jpg" || extension == ".jpeg")
+            if (extension == ".jpg" ||
+                extension == ".jpeg")
             {
-                return bytes.Length >= 3 && bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF;
+                return bytes.Length >= 3 &&
+                       bytes[0] == 0xFF &&
+                       bytes[1] == 0xD8 &&
+                       bytes[2] == 0xFF;
             }
 
             if (extension == ".png")
@@ -165,19 +185,24 @@ namespace SparePackaging.Infrastructure.Services
                     13, 10, 26, 10
                 };
 
-                return bytes.Length >= 8 && bytes.Take(8).SequenceEqual(signature);
+                return bytes.Length >= 8 &&
+                    bytes.Take(8).SequenceEqual(signature);
             }
 
             return false;
         }
-        public async Task<TemporaryImageContentVm?> GetTemporaryAsync(
-        string uploadToken,
-        int vendorId,
-        string userId,
-        CancellationToken cancellationToken = default)
-        {
-            // 1. Verify image ownership and expiry
 
+
+        // ==========================================
+        // PREVIEW TEMPORARY IMAGE
+        // ==========================================
+
+        public async Task<TemporaryImageContentVm?> GetTemporaryAsync(
+            string uploadToken,
+            int vendorId,
+            string userId,
+            CancellationToken cancellationToken = default)
+        {
             var metadata = await GetOwnedMetadataAsync(
                 uploadToken,
                 vendorId,
@@ -185,11 +210,7 @@ namespace SparePackaging.Infrastructure.Services
                 cancellationToken);
 
             if (metadata == null)
-            {
                 return null;
-            }
-
-            // 2. Determine content type
 
             var contentType = metadata.StoredFileName switch
             {
@@ -200,11 +221,7 @@ namespace SparePackaging.Infrastructure.Services
             };
 
             if (contentType == null)
-            {
                 return null;
-            }
-
-            // 3. Get physical image path
 
             var filePath = Path.Combine(
                 _options.RootPath,
@@ -212,59 +229,39 @@ namespace SparePackaging.Infrastructure.Services
                 metadata.UploadToken,
                 metadata.StoredFileName);
 
-            try
-            {
-                // 4. Read image
-
-                var content = await File.ReadAllBytesAsync(
-                    filePath,
-                    cancellationToken);
-
-                return new TemporaryImageContentVm
-                {
-                    Content = content,
-                    ContentType = contentType
-                };
-            }
-            catch (FileNotFoundException)
-            {
-                return null;
-            }
-            catch (DirectoryNotFoundException)
-            {
-                return null;
-            }
+            return await ReadImageAsync(
+                filePath,
+                contentType,
+                cancellationToken);
         }
-        private async Task<TemporaryImageMetadata?> GetOwnedMetadataAsync(
-        string uploadToken,
-        int vendorId,
-        string userId,
-        CancellationToken cancellationToken)
-        {
-            // 1. Validate token format
 
-            if (!Guid.TryParseExact(uploadToken, "N", out var token))
+
+        // ==========================================
+        // VERIFY TEMPORARY IMAGE OWNERSHIP
+        // ==========================================
+
+        private async Task<TemporaryImageMetadata?>
+            GetOwnedMetadataAsync(
+                string uploadToken,
+                int vendorId,
+                string userId,
+                CancellationToken cancellationToken)
+        {
+            if (!Guid.TryParseExact(
+                uploadToken, "N", out var token))
             {
                 return null;
             }
 
             uploadToken = token.ToString("N");
 
-            if (vendorId <= 0 || string.IsNullOrWhiteSpace(userId))
+            if (vendorId <= 0 ||
+                string.IsNullOrWhiteSpace(userId))
             {
                 return null;
             }
 
-            // 2. Validate storage configuration
-
-            if (string.IsNullOrWhiteSpace(_options.RootPath) ||
-                !Path.IsPathFullyQualified(_options.RootPath))
-            {
-                throw new InvalidOperationException(
-                    "Invalid image storage path.");
-            }
-
-            // 3. Find metadata file
+            ValidateStoragePath();
 
             var metadataPath = Path.Combine(
                 _options.RootPath,
@@ -274,16 +271,13 @@ namespace SparePackaging.Infrastructure.Services
 
             try
             {
-                // 4. Read metadata
-
                 var json = await File.ReadAllTextAsync(
                     metadataPath,
                     cancellationToken);
 
                 var metadata =
-                    JsonSerializer.Deserialize<TemporaryImageMetadata>(json);
-
-                // 5. Verify ownership and expiry
+                    JsonSerializer.Deserialize
+                        <TemporaryImageMetadata>(json);
 
                 if (metadata == null ||
                     metadata.UploadToken != uploadToken ||
@@ -309,13 +303,122 @@ namespace SparePackaging.Infrastructure.Services
                 return null;
             }
         }
+
+
+        // ==========================================
+        // REMOVE TEMPORARY IMAGE
+        // ==========================================
+
         public async Task<bool> RemoveTemporaryAsync(
-    string uploadToken,
-    int vendorId,
-    string userId,
-    CancellationToken cancellationToken = default)
+            string uploadToken,
+            int vendorId,
+            string userId,
+            CancellationToken cancellationToken = default)
         {
-            // Verify image ownership
+            var metadata = await GetOwnedMetadataAsync(
+                uploadToken,
+                vendorId,
+                userId,
+                cancellationToken);
+
+            if (metadata == null)
+                return false;
+
+            var folderPath = Path.Combine(
+                _options.RootPath,
+                "Temp",
+                metadata.UploadToken);
+
+            if (!Directory.Exists(folderPath))
+                return false;
+
+            try
+            {
+                Directory.Delete(folderPath, true);
+                return true;
+            }
+            catch (DirectoryNotFoundException)
+            {
+                return false;
+            }
+        }
+
+
+        // ==========================================
+        // SAVE DRAFT IMAGE
+        // ==========================================
+
+        public Task<PermanentImageVm> SaveDraftAsync(
+            string uploadToken,
+            int vendorId,
+            string userId,
+            int vendorItemId,
+            string sectionKey,
+            string imageType,
+            byte imageSequence,
+            CancellationToken cancellationToken = default)
+        {
+            return SaveStoredAsync(
+                uploadToken,
+                vendorId,
+                userId,
+                vendorItemId,
+                sectionKey,
+                imageType,
+                imageSequence,
+                "Draft",
+                cancellationToken);
+        }
+
+
+        // ==========================================
+        // SAVE FINAL IMAGE
+        // ==========================================
+
+        public Task<PermanentImageVm> SavePermanentAsync(
+            string uploadToken,
+            int vendorId,
+            string userId,
+            int vendorItemId,
+            string sectionKey,
+            string imageType,
+            byte imageSequence,
+            CancellationToken cancellationToken = default)
+        {
+            return SaveStoredAsync(
+                uploadToken,
+                vendorId,
+                userId,
+                vendorItemId,
+                sectionKey,
+                imageType,
+                imageSequence,
+                "Final",
+                cancellationToken);
+        }
+
+
+        // ==========================================
+        // COMMON STORED IMAGE FUNCTION
+        // ==========================================
+
+        private async Task<PermanentImageVm> SaveStoredAsync(
+            string uploadToken,
+            int vendorId,
+            string userId,
+            int vendorItemId,
+            string sectionKey,
+            string imageType,
+            byte imageSequence,
+            string storageFolder,
+            CancellationToken cancellationToken = default)
+        {
+            if (storageFolder != "Draft" &&
+                storageFolder != "Final")
+            {
+                throw new ArgumentException(
+                    "Invalid storage folder.");
+            }
 
             var metadata = await GetOwnedMetadataAsync(
                 uploadToken,
@@ -325,30 +428,316 @@ namespace SparePackaging.Infrastructure.Services
 
             if (metadata == null)
             {
-                return false;
+                throw new ArgumentException(
+                    "Image is invalid or expired.");
             }
 
-            var folderPath = Path.Combine(
+            if (metadata.VendorItemId != vendorItemId ||
+                metadata.SectionKey != sectionKey ||
+                metadata.ImageType != imageType ||
+                metadata.ImageSequence != imageSequence)
+            {
+                throw new ArgumentException(
+                    "Uploaded image does not belong to this packaging section.");
+            }
+
+            ValidateStoredFileName(metadata.StoredFileName);
+
+            var sourcePath = Path.Combine(
                 _options.RootPath,
                 "Temp",
-                metadata.UploadToken);
+                metadata.UploadToken,
+                metadata.StoredFileName);
 
-            // Delete temporary image and metadata
-
-            if (!Directory.Exists(folderPath))
+            if (!File.Exists(sourcePath))
             {
-                return false;
+                throw new ArgumentException(
+                    "Temporary image file not found.");
             }
+
+            var permanentToken =
+                Guid.NewGuid().ToString("N");
+
+            var permanentFolder = Path.Combine(
+                _options.RootPath,
+                storageFolder,
+                permanentToken);
+
+            Directory.CreateDirectory(permanentFolder);
+
+            var destinationPath = Path.Combine(
+                permanentFolder,
+                metadata.StoredFileName);
 
             try
             {
-                Directory.Delete(folderPath, true);
+                await CopyImageAsync(
+                    sourcePath,
+                    destinationPath,
+                    cancellationToken);
 
-                return true;
+                return new PermanentImageVm
+                {
+                    FileName = metadata.FileName,
+
+                    ImagePath =
+                        $"{storageFolder}/{permanentToken}/{metadata.StoredFileName}",
+
+                    ImageType = metadata.ImageType,
+
+                    ImageSequence =
+                        checked((byte)metadata.ImageSequence)
+                };
+            }
+            catch
+            {
+                CleanupIncompleteFolder(permanentFolder);
+                throw;
+            }
+        }
+
+
+        // ==========================================
+        // COPY SAVED DRAFT IMAGE TO FINAL
+        // ==========================================
+
+        public async Task<string> CopyDraftToFinalAsync(
+            string draftImagePath,
+            CancellationToken cancellationToken = default)
+        {
+            if (string.IsNullOrWhiteSpace(draftImagePath) ||
+                !draftImagePath.StartsWith(
+                    "Draft/", StringComparison.Ordinal))
+            {
+                throw new ArgumentException(
+                    "Invalid draft image path.");
+            }
+
+            var sourcePath =
+                ResolveStoredPath(draftImagePath);
+
+            var fileName = Path.GetFileName(sourcePath);
+
+            var token = Guid.NewGuid().ToString("N");
+
+            var finalFolder = Path.Combine(
+                _options.RootPath,
+                "Final",
+                token);
+
+            Directory.CreateDirectory(finalFolder);
+
+            try
+            {
+                await CopyImageAsync(
+                    sourcePath,
+                    Path.Combine(finalFolder, fileName),
+                    cancellationToken);
+
+                return $"Final/{token}/{fileName}";
+            }
+            catch
+            {
+                CleanupIncompleteFolder(finalFolder);
+                throw;
+            }
+        }
+
+
+        // ==========================================
+        // PREVIEW SAVED IMAGE
+        // ==========================================
+
+        public async Task<TemporaryImageContentVm?> GetStoredAsync(
+            string imagePath,
+            CancellationToken cancellationToken = default)
+        {
+            var filePath = ResolveStoredPath(imagePath);
+
+            var contentType =
+                Path.GetExtension(filePath) switch
+                {
+                    ".jpg" => "image/jpeg",
+                    ".jpeg" => "image/jpeg",
+                    ".png" => "image/png",
+                    _ => throw new ArgumentException(
+                        "Invalid image type.")
+                };
+
+            return await ReadImageAsync(
+                filePath,
+                contentType,
+                cancellationToken);
+        }
+
+
+        // ==========================================
+        // REMOVE SAVED IMAGE
+        // ==========================================
+
+        public void RemoveStored(string imagePath)
+        {
+            var filePath = ResolveStoredPath(imagePath);
+
+            var folderPath =
+                Path.GetDirectoryName(filePath)!;
+
+            if (!Directory.Exists(folderPath))
+                return;
+
+            try
+            {
+                File.Delete(filePath);
+
+                Directory.Delete(folderPath, false);
             }
             catch (DirectoryNotFoundException)
             {
-                return false;
+                // Already removed.
+            }
+        }
+
+
+        public void RemovePermanent(string imagePath)
+        {
+            if (string.IsNullOrWhiteSpace(imagePath) ||
+                !imagePath.StartsWith(
+                    "Final/", StringComparison.Ordinal))
+            {
+                throw new ArgumentException(
+                    "Invalid permanent image path.");
+            }
+
+            RemoveStored(imagePath);
+        }
+
+
+        // ==========================================
+        // COMMON PRIVATE HELPERS
+        // ==========================================
+
+        private string ResolveStoredPath(string imagePath)
+        {
+            ValidateStoragePath();
+
+            if (string.IsNullOrWhiteSpace(imagePath))
+            {
+                throw new ArgumentException(
+                    "Invalid image path.");
+            }
+
+            var parts = imagePath.Split('/');
+
+            if (parts.Length != 3 ||
+                (parts[0] != "Draft" &&
+                 parts[0] != "Final") ||
+                !Guid.TryParseExact(
+                    parts[1], "N", out var token))
+            {
+                throw new ArgumentException(
+                    "Invalid image path.");
+            }
+
+            ValidateStoredFileName(parts[2]);
+
+            return Path.Combine(
+                _options.RootPath,
+                parts[0],
+                token.ToString("N"),
+                parts[2]);
+        }
+
+
+        private void ValidateStoragePath()
+        {
+            if (string.IsNullOrWhiteSpace(_options.RootPath) ||
+                !Path.IsPathFullyQualified(_options.RootPath))
+            {
+                throw new InvalidOperationException(
+                    "Invalid image storage path.");
+            }
+        }
+
+
+        private void ValidateStoredFileName(string fileName)
+        {
+            if (fileName != "image.jpg" &&
+                fileName != "image.jpeg" &&
+                fileName != "image.png")
+            {
+                throw new ArgumentException(
+                    "Invalid stored image file.");
+            }
+        }
+
+
+        private async Task<TemporaryImageContentVm?> ReadImageAsync(
+            string filePath,
+            string contentType,
+            CancellationToken cancellationToken)
+        {
+            try
+            {
+                return new TemporaryImageContentVm
+                {
+                    Content = await File.ReadAllBytesAsync(
+                        filePath,
+                        cancellationToken),
+
+                    ContentType = contentType
+                };
+            }
+            catch (FileNotFoundException)
+            {
+                return null;
+            }
+            catch (DirectoryNotFoundException)
+            {
+                return null;
+            }
+        }
+
+
+        private async Task CopyImageAsync(
+            string sourcePath,
+            string destinationPath,
+            CancellationToken cancellationToken)
+        {
+            await using var source = new FileStream(
+                sourcePath,
+                FileMode.Open,
+                FileAccess.Read,
+                FileShare.Read,
+                81920,
+                useAsync: true);
+
+            await using var destination = new FileStream(
+                destinationPath,
+                FileMode.CreateNew,
+                FileAccess.Write,
+                FileShare.None,
+                81920,
+                useAsync: true);
+
+            await source.CopyToAsync(
+                destination,
+                cancellationToken);
+        }
+
+
+        private void CleanupIncompleteFolder(
+            string folderPath)
+        {
+            try
+            {
+                if (Directory.Exists(folderPath))
+                    Directory.Delete(folderPath, true);
+            }
+            catch (IOException)
+            {
+            }
+            catch (UnauthorizedAccessException)
+            {
             }
         }
     }

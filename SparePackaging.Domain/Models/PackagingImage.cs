@@ -12,6 +12,8 @@
 
         public byte ImageSequence { get; set; }
 
+        public string ImageType { get; set; } = "Packaging";
+
         public string FileName { get; set; } = null!;
 
         public string ImagePath { get; set; } = null!;
@@ -35,5 +37,6 @@
         public virtual AdditionalPackaging? AdditionalPackaging { get; set; }
 
         public virtual Additional11Packaging? Additional11Packaging { get; set; }
+
     }
 }

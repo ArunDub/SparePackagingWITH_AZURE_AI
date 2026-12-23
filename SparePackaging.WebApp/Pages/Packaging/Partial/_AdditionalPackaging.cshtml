@@ -1,4 +1,5 @@
 ﻿@model SparePackaging.WebApp.Pages.Packaging.EntryModel
+@using SparePackaging.WebApp.Models
 
 <div class="card mb-4">
 
@@ -26,23 +27,42 @@
                             @item.ValueName
                         </option>
                     }
+
                     <option value="11">Corrugated</option>
                     <option value="12">Others</option>
+
                 </select>
 
             </div>
 
         </div>
 
+
+        @* ==========================================
+           NORMAL ADDITIONAL PACKAGING
+           ========================================== *@
+
         @for (int i = 0; i < Model.Input.AdditionalPackagings.Count; i++)
         {
             var item = Model.Input.AdditionalPackagings[i];
+
+            var sectionKey = $"Additional:{item.ValueId}";
+
+            var additionalImages = new ImageUploadVm
+            {
+                SectionKey = sectionKey,
+                ImageType = "Packaging",
+                FieldPrefix = $"Input.AdditionalPackagings[{i}].Images",
+                Title = $"{item.ValueName} Packaging Photo",
+                MaxFiles = 1
+            };
 
             <div class="card border mb-3 additional-section"
                  data-type="@item.ValueId"
                  hidden="@(!item.IsSelected)">
 
-                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                <div class="card-header bg-light d-flex
+                    justify-content-between align-items-center">
 
                     <strong>@item.ValueName</strong>
 
@@ -68,65 +88,96 @@
                     <div class="row g-3">
 
                         <div class="col-md-4">
+
                             <label class="form-label">Length</label>
 
                             <input asp-for="Input.AdditionalPackagings[i].LengthValue"
                                    type="text"
                                    inputmode="decimal"
                                    class="form-control" />
+
                         </div>
 
                         <div class="col-md-4">
+
                             <label class="form-label">Width</label>
 
                             <input asp-for="Input.AdditionalPackagings[i].WidthValue"
                                    type="text"
                                    inputmode="decimal"
                                    class="form-control" />
+
                         </div>
 
                         <div class="col-md-4">
+
                             <label class="form-label">Thickness</label>
 
                             <input asp-for="Input.AdditionalPackagings[i].ThicknessValue"
                                    type="text"
                                    inputmode="decimal"
                                    class="form-control" />
+
                         </div>
 
                         <div class="col-md-4">
+
                             <label class="form-label">Weight</label>
 
                             <input asp-for="Input.AdditionalPackagings[i].WeightValue"
                                    type="text"
                                    inputmode="decimal"
                                    class="form-control" />
+
                         </div>
 
                         <div class="col-md-4">
-                            <label class="form-label">EPR Compliance</label>
+
+                            <label class="form-label">
+                                EPR Compliance
+                            </label>
 
                             <select asp-for="Input.AdditionalPackagings[i].EprCompliance"
-                                    class="form-select">
+                                    class="form-select"
+                                    data-epr-section="@sectionKey">
 
                                 <option value="">-- Select --</option>
                                 <option value="Yes">Yes</option>
                                 <option value="No">No</option>
 
                             </select>
+
                         </div>
 
                     </div>
+
+
+                    @* Packaging Photo and EPR Photo *@
+
+                    <partial name="/Pages/Packaging/Partial/_PackagingImages.cshtml"
+                             model="additionalImages" />
 
                 </div>
 
             </div>
         }
+
+
+        @* ==========================================
+           CORRUGATED PACKAGING
+           ========================================== *@
+
         <partial name="/Pages/Packaging/Partial/_CorrugatedPackaging.cshtml"
                  model="Model" />
 
+
+        @* ==========================================
+           OTHERS PACKAGING
+           ========================================== *@
+
         <partial name="/Pages/Packaging/Partial/_OthersPackaging.cshtml"
                  model="Model" />
+
     </div>
 
 </div>

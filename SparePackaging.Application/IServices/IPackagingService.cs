@@ -8,5 +8,7 @@ namespace SparePackaging.Application.IServices
 
         Task<PackagingEntryVm?> GetByIdAsync(int id, int vendorId);
         Task<List<PackagingDraftVm>> GetDraftsAsync(int vendorId);
+        Task<int> FinalSubmitAsync(PackagingEntryDto dto,int vendorId,string userId);
+        Task<TemporaryImageContentVm?> GetDraftImageAsync(int documentId,int imageId,int vendorId);
     }
 }
