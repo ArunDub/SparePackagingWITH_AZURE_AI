@@ -1169,18 +1169,11 @@ namespace SparePackaging.Application.Services
         // GET SAVED DRAFT IMAGE
         // ==========================================
 
-        public async Task<TemporaryImageContentVm?> GetDraftImageAsync(
-            int documentId,
-            int imageId,
-            int vendorId)
+        public async Task<TemporaryImageContentVm?> GetDraftImageAsync(int documentId, int imageId, int vendorId)
         {
-            var entity =
-                await _unitOfWork.PackagingMaster
-                    .GetWithDetailsAsync(
-                        documentId, vendorId);
+            var entity =  await _unitOfWork.PackagingMaster.GetWithDetailsAsync(documentId, vendorId);
 
-            if (entity == null ||
-                entity.Status != "Draft")
+            if (entity == null || entity.Status != "Draft" && entity.Status != "Submitted")
             {
                 return null;
             }
@@ -1224,6 +1217,15 @@ namespace SparePackaging.Application.Services
 
             return await _imageStorageService
                 .GetStoredAsync(image.ImagePath);
+        }
+
+        public async Task<List<PackagingSubmittedVm>>GetSubmittedAsync(int vendorId)
+        {
+            var entities = await _unitOfWork.PackagingMaster
+                .GetSubmittedByVendorAsync(vendorId);
+
+            return _mapper.Map<List<PackagingSubmittedVm>>(
+                entities);
         }
     }
 }

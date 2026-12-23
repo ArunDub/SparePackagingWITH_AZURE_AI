@@ -30,8 +30,8 @@ namespace SparePackaging.WebApp.Pages.Packaging
         public PackagingEntryDto Input { get; set; } = new();
 
         public string? ItemCode { get; set; }
-
         public bool IsEditMode => Input.Id.HasValue;
+        public bool IsReadOnly { get; private set; }
         public async Task<IActionResult> OnGetAsync(int? id,int? vendorItemId, bool isTertiary = false)
         {
             // 1. Edit existing draft
@@ -40,10 +40,12 @@ namespace SparePackaging.WebApp.Pages.Packaging
                 var result = await _packagingService
                     .GetByIdAsync(id.Value);
 
-                if (result == null || result.Status != "Draft")
+                if (result == null || (result.Status != "Draft" && result.Status != "Submitted"))
                 {
                     return NotFound();
                 }
+
+                IsReadOnly = result.Status == "Submitted";
 
                 ItemCode = result.ItemCode;
 

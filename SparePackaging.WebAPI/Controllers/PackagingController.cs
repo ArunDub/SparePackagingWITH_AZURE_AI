@@ -293,5 +293,30 @@ namespace SparePackaging.WebAPI.Controllers
 
             return File(result.Content,result.ContentType);
         }
+        [HttpGet("GetSubmitted")]
+        public async Task<IActionResult> GetSubmitted()
+        {
+            var vendorClaim =
+                User.FindFirstValue("vendorId");
+
+            if (!int.TryParse(vendorClaim, out int vendorId)
+                || vendorId <= 0)
+            {
+                return Unauthorized(
+                    ApiResponseBuilder.GenerateUnAuthorized(
+                        "Unauthorized",
+                        "Invalid vendor"));
+            }
+
+            var result = await _dataService.PackagingService
+                .GetSubmittedAsync(vendorId);
+
+            return Ok(
+                ApiResponseBuilder.GenerateOK(
+                    result,
+                    200,
+                    "Success",
+                    "Submitted documents retrieved successfully"));
+        }
     }
 }

@@ -94,10 +94,26 @@
 
                                 @if (item.FinalPackagingId.HasValue)
                                 {
-                                    <button class="btn btn-success btn-sm"
-                                            disabled>
-                                        Update
-                                    </button>
+                                    <div class="d-flex gap-2">
+
+                                        <button type="button"
+                                                class="btn btn-success btn-sm"
+                                                disabled>
+                                            Update
+                                        </button>
+
+                                        @if (item.PackagingStatus == "Submitted")
+                                        {
+                                            <a asp-page="/Packaging/Entry"
+                                               asp-route-id="@item.FinalPackagingId.Value"
+                                               class="btn btn-outline-primary btn-sm">
+
+                                                View
+
+                                            </a>
+                                        }
+
+                                    </div>
                                 }
                                 else if (item.DraftId.HasValue)
                                 {

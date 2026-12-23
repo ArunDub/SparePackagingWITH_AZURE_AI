@@ -3,9 +3,11 @@
 @model SparePackaging.WebApp.Pages.Packaging.EntryModel
 
 @{
-    ViewData["Title"] = Model.IsEditMode
-        ? "Edit Draft"
-        : "New Packaging Entry";
+    ViewData["Title"] = Model.IsReadOnly
+        ? "View Packaging Document"
+        : Model.IsEditMode
+            ? "Edit Draft"
+            : "New Packaging Entry";
 
     Layout = "_DashboardLayout";
 
@@ -40,24 +42,37 @@
     }
 }
 
+<style>
+    .packaging-readonly .image-file,
+    .packaging-readonly .image-item button {
+        display: none !important;
+    }
+</style>
+
 <div class="container-fluid">
 
     <div class="mb-4">
 
         <h3>
-            @(Model.IsEditMode
-                ? "Edit Draft"
-                : "New Packaging Entry")
+            @ViewData["Title"]
         </h3>
 
         <p class="text-muted">
             Item Code: <strong>@Model.ItemCode</strong>
         </p>
 
+        @if (Model.IsReadOnly)
+        {
+            <span class="badge bg-success">
+                Submitted
+            </span>
+        }
+
     </div>
 
     <form method="post"
-          asp-page-handler="SaveDraft">
+          asp-page-handler="SaveDraft"
+          class="@(Model.IsReadOnly ? "packaging-readonly" : "")">
 
         <!-- Hidden Fields -->
 
@@ -78,60 +93,70 @@
         }
 
 
-        <!-- Vendor Information -->
+        <!-- Read-Only Packaging Sections -->
 
-        <partial name="/Pages/Packaging/Partial/_VendorInformation.cshtml"
-                 model="Model" />
+        <fieldset class="border-0 p-0 m-0"
+                  disabled="@(Model.IsReadOnly ? "disabled" : null)">
 
+            <!-- Vendor Information -->
 
-        <!-- Primary Packaging -->
-
-        <partial name="/Pages/Packaging/Partial/_PrimaryPackaging.cshtml"
-                 model="Model" />
-
-
-        <!-- Secondary Packaging -->
-
-        <partial name="/Pages/Packaging/Partial/_SecondaryPackaging.cshtml"
-                 model="Model" />
-
-
-        <!-- Tertiary Packaging -->
-
-        @if (Model.Input.IsTertiary)
-        {
-            <partial name="/Pages/Packaging/Partial/_TertiaryPackaging.cshtml"
+            <partial name="/Pages/Packaging/Partial/_VendorInformation.cshtml"
                      model="Model" />
+
+
+            <!-- Primary Packaging -->
+
+            <partial name="/Pages/Packaging/Partial/_PrimaryPackaging.cshtml"
+                     model="Model" />
+
+
+            <!-- Secondary Packaging -->
+
+            <partial name="/Pages/Packaging/Partial/_SecondaryPackaging.cshtml"
+                     model="Model" />
+
+
+            <!-- Tertiary Packaging -->
+
+            @if (Model.Input.IsTertiary)
+            {
+                <partial name="/Pages/Packaging/Partial/_TertiaryPackaging.cshtml"
+                         model="Model" />
+            }
+
+
+            <!-- Additional Packaging -->
+
+            <partial name="/Pages/Packaging/Partial/_AdditionalPackaging.cshtml"
+                     model="Model" />
+
+        </fieldset>
+
+
+        <!-- Action Buttons only for New Entry / Draft -->
+
+        @if (!Model.IsReadOnly)
+        {
+            <div class="d-flex justify-content-end gap-2 mt-4">
+
+                <button type="submit"
+                        asp-page-handler="SaveDraft"
+                        class="btn btn-warning">
+
+                    Save Draft
+
+                </button>
+
+                <button type="submit"
+                        asp-page-handler="FinalSubmit"
+                        class="btn btn-success">
+
+                    Final Submit
+
+                </button>
+
+            </div>
         }
-
-
-        <!-- Additional Packaging -->
-
-        <partial name="/Pages/Packaging/Partial/_AdditionalPackaging.cshtml"
-                 model="Model" />
-
-
-        <!-- Action Buttons -->
-
-        <div class="d-flex justify-content-end gap-2 mt-4">
-
-            <button type="submit"
-                    asp-page-handler="SaveDraft"
-                    class="btn btn-warning">
-
-                Save Draft
-
-            </button>
-
-            <button type="submit"
-                    asp-page-handler="FinalSubmit"
-                    class="btn btn-success">
-
-                Final Submit
-
-            </button>
-
-        </div>
 
     </form>
 
@@ -148,7 +173,7 @@
 </script>
 
 
-<!-- Saved Draft Images -->
+<!-- Saved Images -->
 
 <script id="saved-image-preview-data"
         type="application/json">

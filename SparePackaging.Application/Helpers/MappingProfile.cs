@@ -139,10 +139,25 @@ namespace SparePackaging.Application.Helpers
                     opt => opt.MapFrom(s => s.Id))
                 .ForMember(d => d.UploadToken,
                     opt => opt.Ignore());
+            CreateMap<PackagingMaster, PackagingSubmittedVm>()
 
-
-            CreateMap<PackagingMaster, PackagingEntryVm>()
     .ForMember(d => d.VendorCode,
+        opt => opt.MapFrom(
+            s => s.VendorItem.VendorMaster.VendorCode))
+
+    .ForMember(d => d.ItemCode,
+        opt => opt.MapFrom(
+            s => s.VendorItem.ItemCode))
+
+    .ForMember(d => d.ItemDescription,
+        opt => opt.MapFrom(
+            s => s.VendorItem.ItemDescription))
+
+    .ForMember(d => d.SubmittedDate,
+        opt => opt.MapFrom(
+            s => s.ModifiedDate ?? s.CreatedDate));
+
+            CreateMap<PackagingMaster, PackagingEntryVm>().ForMember(d => d.VendorCode,
         opt => opt.MapFrom(s => s.VendorItem.VendorMaster.VendorCode))
 
     .ForMember(d => d.ItemCode,
@@ -176,5 +191,7 @@ namespace SparePackaging.Application.Helpers
         opt => opt.MapFrom(s => s.VendorItem.ItemDescription));
 
         }
+
     }
+
 }

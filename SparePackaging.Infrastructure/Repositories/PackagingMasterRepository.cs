@@ -96,8 +96,7 @@ namespace SparePackaging.Infrastructure.Repositories
         // GET DRAFTS BY VENDOR
         // ==========================================
 
-        public async Task<List<PackagingMaster>>
-            GetDraftsByVendorAsync(int vendorId)
+        public async Task<List<PackagingMaster>>GetDraftsByVendorAsync(int vendorId)
         {
             return await _context.PackagingMasters
                 .AsNoTracking()
@@ -279,6 +278,25 @@ namespace SparePackaging.Infrastructure.Repositories
         public void DeletePackagingImage(PackagingImage image)
         {
             _context.Set<PackagingImage>().Remove(image);
+        }
+
+        public async Task<List<PackagingMaster>>
+    GetSubmittedByVendorAsync(int vendorId)
+        {
+            return await _context.PackagingMasters
+                .AsNoTracking()
+
+                .Include(x => x.VendorItem)
+                    .ThenInclude(x => x.VendorMaster)
+
+                .Where(x =>
+                    x.VendorItem.VendorId == vendorId &&
+                    x.Status == "Submitted")
+
+                .OrderByDescending(x =>
+                    x.ModifiedDate ?? x.CreatedDate)
+
+                .ToListAsync();
         }
     }
 }

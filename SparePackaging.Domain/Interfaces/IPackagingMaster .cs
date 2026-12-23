@@ -36,5 +36,7 @@ namespace SparePackaging.Domain.Interfaces
                 int vendorId);
 
         void DeletePackagingImage(PackagingImage image);
+
+        Task<List<PackagingMaster>> GetSubmittedByVendorAsync(int vendorId);
     }
 }

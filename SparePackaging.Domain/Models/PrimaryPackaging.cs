@@ -14,6 +14,7 @@
         public string? Grade { get; set; }
         public string? Ply { get; set; }
         public string? PackingMethod { get; set; }
+        public string? EprCompliance { get; set; }
 
         public DateTime CreatedDate { get; set; }
         public string? CreatedBy { get; set; }
